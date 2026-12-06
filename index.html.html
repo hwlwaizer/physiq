@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PhysIQ AP" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>PhysIQ — AP Physics 1 &amp; C Self-Study App</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-dark: #1d4ed8;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --red: #e11d48;
+      --red-soft: #fff1f2;
+      --red-border: #fecdd3;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 5.25rem;
+    }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .brand-logo {
+      width: 2.15rem;
+      height: 2.15rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-text span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .course-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 0.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .course-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .course-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+
+    /* Main Layout */
+    .main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #1e40af, #2563eb 55%, #3b82f6);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+    .hero-card h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .hero-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.45;
+    }
+    .xp-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hero-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .hero-track {
+      height: 0.5rem;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hero-fill {
+      height: 100%;
+      background: #34d399;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Unit List (Aceable Path) */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+    }
+    .unit-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .unit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+    .unit-card:hover {
+      border-color: #93c5fd;
+      transform: translateY(-1px);
+    }
+    .unit-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+    .unit-num {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .unit-num.done {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .unit-num.calc {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+    .unit-info h3 {
+      margin: 0 0 0.2rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .unit-info p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .unit-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+    .tag-blue { background: var(--accent-soft); color: var(--accent); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+    .tag-green { background: var(--green-soft); color: var(--green); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* Lesson Reader View */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .lesson-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .back-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .step-dots {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .step-dot {
+      width: 1.6rem;
+      height: 0.35rem;
+      border-radius: 999px;
+      background: var(--border);
+    }
+    .step-dot.active { background: var(--accent); }
+    .step-dot.done { background: var(--green); }
+
+    .lesson-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 0.35rem;
+    }
+    .lesson-title {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .lesson-body {
+      font-size: 0.94rem;
+      line-height: 1.62;
+      color: #334155;
+      margin: 0 0 1rem;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .callout-blue {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+    .callout-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+    }
+    .formula-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+      overflow-x: auto;
+    }
+    .svg-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .svg-box svg {
+      display: block;
+      width: 100%;
+      max-width: 26rem;
+      margin: 0 auto;
+    }
+    .lesson-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    /* Quiz Options */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      font-size: 0.88rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: var(--accent-soft);
+    }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter {
+      width: 1.55rem;
+      height: 1.55rem;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #064e3b;
+    }
+    .opt-correct .opt-letter { background: var(--green); color: #fff; }
+    .opt-wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #881337;
+    }
+    .opt-wrong .opt-letter { background: var(--red); color: #fff; }
+    .opt-dim { opacity: 0.58; }
+
+    .feedback-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .feedback-box.ok { background: var(--green-soft); border: 1px solid var(--green-border); }
+    .feedback-box.bad { background: var(--red-soft); border: 1px solid var(--red-border); }
+    .trap-list {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(100, 116, 139, 0.25);
+      font-size: 0.78rem;
+      color: #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .trap-list p { margin: 0; }
+    .trap-picked { color: #9f1239; font-weight: 600; }
+
+    /* Interactive Solver Tab */
+    .solver-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) {
+      .solver-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.75rem;
+    }
+    .input-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .input-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem 0.8rem;
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stat-box strong {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    /* Progress Tab */
+    .progress-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+    .bar-row {
+      margin-bottom: 0.75rem;
+    }
+    .bar-row-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .bar-track {
+      height: 0.45rem;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav-inner {
+      max-width: 52rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 0.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-icon { font-size: 1.15rem; line-height: 1; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 28rem;
+      width: 100%;
+      padding: 1.35rem;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    }
+    .modal-card h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+    .modal-card p, .modal-card li { font-size: 0.86rem; line-height: 1.5; color: #334155; }
+    .modal-card ol { padding-left: 1.2rem; margin: 0.5rem 0 1rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">Φ</div>
+        <div class="brand-text">
+          <h1>PhysIQ</h1>
+          <span>100% Offline AP Physics</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="course-toggle" role="group" aria-label="Select AP Physics Course">
+          <button id="btn-app1" class="course-btn active" type="button">APP1</button>
+          <button id="btn-appc" class="course-btn" type="button">APPC</button>
+        </div>
+        <button id="install-help-btn" class="icon-btn" type="button">Install</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: LEARN -->
+    <section id="tab-learn">
+      <div id="learn-home">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <h2 id="hero-course-title">AP Physics 1 Path</h2>
+              <p id="hero-course-sub">Bite-sized intuition first, formulas second. Built to help you pass quizzes and FRQs without memorizing blind equations.</p>
+            </div>
+            <div class="xp-pill" id="xp-display">0 XP</div>
+          </div>
+          <div class="hero-progress-meta">
+            <span id="units-done-label">0 of 8 units mastered</span>
+            <span id="units-pct-label">0%</span>
+          </div>
+          <div class="hero-track">
+            <div id="hero-progress-fill" class="hero-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <p class="section-label">Course Units (Tap to Start)</p>
+        <div id="unit-list" class="unit-grid"></div>
+      </div>
+
+      <!-- Lesson Reader -->
+      <div id="lesson-reader" class="card hidden">
+        <div class="lesson-top">
+          <button id="lesson-back-btn" class="back-btn" type="button">← Units</button>
+          <div id="lesson-dots" class="step-dots"></div>
+        </div>
+        <p id="lesson-kicker" class="lesson-kicker"></p>
+        <h2 id="lesson-title" class="lesson-title"></h2>
+        <div id="lesson-content"></div>
+        <div class="lesson-footer">
+          <button id="lesson-prev-btn" class="btn btn-secondary" type="button">Previous</button>
+          <button id="lesson-next-btn" class="btn btn-primary" type="button">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRACTICE -->
+    <section id="tab-practice" class="hidden">
+      <div class="filter-row" id="quiz-filters">
+        <button class="chip active" data-filter="all" type="button">All Topics</button>
+        <button class="chip" data-filter="app1" type="button">APP1 Core</button>
+        <button class="chip" data-filter="appc" type="button">APPC Calculus</button>
+        <button class="chip" data-filter="kinematics" type="button">Kinematics</button>
+        <button class="chip" data-filter="forces" type="button">Forces &amp; Friction</button>
+        <button class="chip" data-filter="momentum" type="button">Momentum</button>
+        <button class="chip" data-filter="energy" type="button">Energy &amp; Rotation</button>
+        <button class="chip" data-filter="missed" type="button">Missed Only</button>
+      </div>
+
+      <div id="quiz-card" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <span id="quiz-counter" style="font-size:0.78rem;font-weight:700;color:var(--muted);">Question 1 of 10</span>
+          <span id="quiz-diff" class="tag tag-blue">Warm-Up</span>
+        </div>
+        <h2 id="quiz-title" class="q-title"></h2>
+        <p id="quiz-prompt" class="q-prompt"></p>
+        <div id="quiz-svg" class="svg-box hidden"></div>
+        <div id="quiz-options" class="opt-list"></div>
+        <div id="quiz-feedback" class="feedback-box hidden">
+          <div id="quiz-fb-head" style="font-weight:700;margin-bottom:0.35rem;"></div>
+          <p id="quiz-fb-exp" style="margin:0;"></p>
+          <div id="quiz-fb-traps" class="trap-list"></div>
+        </div>
+        <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;">
+          <span id="quiz-score-inline" style="font-size:0.8rem;font-weight:600;color:var(--muted);">Session: 0 / 0</span>
+          <button id="quiz-next-btn" class="btn btn-primary hidden" type="button">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SOLVE (Interactive Formula Lab) -->
+    <section id="tab-solve" class="hidden">
+      <div class="filter-row" id="solver-tabs">
+        <button class="chip active" data-solver="projectile" type="button">2D Projectile</button>
+        <button class="chip" data-solver="ramp" type="button">Ramp &amp; Friction</button>
+        <button class="chip" data-solver="collision" type="button">1D Collision</button>
+        <button class="chip" data-solver="impulse" type="button">Impulse &amp; Force</button>
+      </div>
+
+      <div class="card">
+        <div id="solver-body"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROGRESS -->
+    <section id="tab-progress" class="hidden">
+      <div class="progress-stat-row">
+        <div class="stat-box"><span>Total XP</span><strong id="stat-xp">0</strong></div>
+        <div class="stat-box"><span>Quiz Accuracy</span><strong id="stat-acc">0%</strong></div>
+        <div class="stat-box"><span>Units Done</span><strong id="stat-units">0</strong></div>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem;">
+        <h3 style="margin:0 0 0.9rem;font-size:1rem;">Topic Mastery Breakdown</h3>
+        <div id="topic-bars"></div>
+      </div>
+
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+        <div>
+          <h3 style="margin:0 0 0.2rem;font-size:0.95rem;">Reset Progress</h3>
+          <p style="margin:0;font-size:0.8rem;color:var(--muted);">Clear saved XP, completed units, and missed question history.</p>
+        </div>
+        <button id="reset-progress-btn" class="btn btn-secondary" type="button">Reset</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-tab="learn" type="button">
+        <span class="nav-icon">📖</span><span>Learn</span>
+      </button>
+      <button class="nav-item" data-tab="practice" type="button">
+        <span class="nav-icon">⚡</span><span>Practice</span>
+      </button>
+      <button class="nav-item" data-tab="solve" type="button">
+        <span class="nav-icon">🧮</span><span>Solve</span>
+      </button>
+      <button class="nav-item" data-tab="progress" type="button">
+        <span class="nav-icon">📊</span><span>Progress</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install Modal -->
+  <div id="install-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Install PhysIQ on Your Phone (Free &amp; Offline)</h3>
+      <p>Because this app is a single self-contained file with zero internet dependencies, you can save it to your phone and launch it like a native app:</p>
+      <ol>
+        <li><strong>Download</strong> this HTML file to your phone (or send it to your Files app).</li>
+        <li><strong>iPhone (Safari):</strong> Open the file in Safari, tap the <strong>Share</strong> icon, and tap <strong>Add to Home Screen</strong>.</li>
+        <li><strong>Android (Chrome):</strong> Open the file in Chrome, tap the <strong>⋮ menu</strong>, and tap <strong>Add to Home screen</strong>.</li>
+      </ol>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem;">Your XP, completed units, and missed questions save locally on your device automatically.</p>
+      <div style="display:flex;justify-content:flex-end;">
+        <button id="close-modal-btn" class="btn btn-primary" type="button">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- STATE & STORAGE ----------
+    const STORAGE_KEY = "physiq_ap_state_v1";
+    let state = {
+      course: "APP1",
+      xp: 0,
+      completedUnits: [],
+      quizAnswered: 0,
+      quizCorrect: 0,
+      missedIds: [],
+      topicStats: {
+        kinematics: { c: 0, t: 0 },
+        forces: { c: 0, t: 0 },
+        energy: { c: 0, t: 0 },
+        momentum: { c: 0, t: 0 },
+        rotation: { c: 0, t: 0 },
+        appc: { c: 0, t: 0 }
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, topicStats: { ...state.topicStats, ...(parsed.topicStats || {}) } };
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ---------- CURRICULUM UNITS (ACEABLE STYLE) ----------
+    const UNITS = [
+      {
+        id: "u1_kinematics",
+        course: "BOTH",
+        num: "1",
+        title: "1D & 2D Kinematics",
+        desc: "Motion graphs, the Big 4 equations, and why projectiles split X and Y.",
+        cards: [
+          {
+            kicker: "Card 1 of 4 • The Big Idea",
+            title: "X and Y Never Talk to Each Other",
+            body: "Think of a ball thrown sideways off a cliff as two completely separate movies playing at once. Horizontally (X), gravity doesn't pull sideways, so speed stays constant. Vertically (Y), gravity pulls down at 9.8 m/s² the whole time.",
+            callout: "<strong>Golden Rule:</strong> At the very top of any projectile's arc, <strong>v_y = 0</strong>, NOT total velocity! It's still moving sideways at v_x = v₀·cos(θ).",
+            calloutType: "callout-blue",
+            svg: `<svg viewBox="0 0 380 140" xmlns="http://www.w3.org/2000/svg">
+              <line x1="30" y1="120" x2="350" y2="120" stroke="#64748b" stroke-width="1.5"/>
+              <path d="M 45 120 Q 190 10 335 120" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <circle cx="190" cy="65" r="7" fill="#2563eb"/>
+              <line x1="190" y1="65" x2="250" y2="65" stroke="#059669" stroke-width="2.5"/>
+              <polygon points="250,60 260,65 250,70" fill="#059669"/>
+              <text x="190" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Top of Arc: v_y = 0</text>
+              <text x="235" y="82" text-anchor="middle" font-size="11" font-weight="600" fill="#059669">v_x = v₀ cos θ</text>
+            </svg>`
+          },
+          {
+            kicker: "Card 2 of 4 • Formulas & Graphs",
+            title: "Reading Graphs Without Guessing",
+            body: "On any Physics test, graph questions are free points if you remember two words: SLOPE and AREA.",
+            formula: "x-t graph slope = velocity (v)\nv-t graph slope = acceleration (a)\nv-t graph area  = displacement (Δx)\n\nv = v₀ + a·t\nΔx = v₀·t + ½·a·t²\nv² = v₀² + 2·a·Δx",
+            callout: "<strong>Common Trap:</strong> A flat line on a v-t graph does NOT mean stopped—it means constant velocity (a = 0). Stopped means the line is AT v = 0.",
+            calloutType: "callout-amber"
+          },
+          {
+            kicker: "Card 3 of 4 • Worked Example",
+            title: "Finding Horizontal Range",
+            body: "A ball is launched at 20 m/s at 60° (cos 60° = 0.5) and lands 1.0 s later? Let's say it's thrown horizontally at 15 m/s from a 5 m cliff (g = 10 m/s²). Step 1: Use Y to find time. Step 2: Use X to find distance.",
+            formula: "1) Time to fall 5 m: t = √(2h / g) = √(10 / 10) = 1.0 s\n2) Horizontal distance: Δx = v_x · t = 15 × 1.0 = 15 m",
+            callout: "Time (t) is the ONLY bridge between X and Y.",
+            calloutType: "callout-blue"
+          }
+        ],
+        check: {
+          prompt: "A cannonball is at the exact highest point of its arc. Which statement is true?",
+          options: ["Both velocity and acceleration are zero.", "Vertical velocity v_y = 0, but horizontal velocity v_x and downward gravity g are still nonzero.", "Horizontal velocity is zero, vertical velocity is maximum."],
+          correct: 1,
+          explain: "Gravity (9.8 m/s² downward) NEVER turns off, and horizontal velocity v_x stays constant the entire flight. Only v_y hits zero at the peak."
+        }
+      },
+      {
+        id: "u2_forces",
+        course: "BOTH",
+        num: "2",
+        title: "Forces, FBD & Friction",
+        desc: "Newton's Laws, splitting gravity on ramps, and static vs. kinetic friction.",
+        cards: [
+          {
+            kicker: "Card 1 of 4 • The Big Idea",
+            title: "Force Causes Acceleration, Not Motion",
+            body: "An object moving at constant speed in a straight line has ZERO net force (F_net = 0). You only need a net force to CHANGE velocity (speed up, slow down, or turn).",
+            callout: "<strong>Newton's 3rd Law Trick:</strong> Action-reaction pairs ALWAYS act on TWO DIFFERENT objects (A pushes B, B pushes A equally). They never cancel each other out on a single FBD!",
+            calloutType: "callout-blue"
+          },
+          {
+            kicker: "Card 2 of 4 • Ramps Without Confusion",
+            title: "The Ramp Shortcut (sin vs. cos)",
+            body: "On an incline of angle θ, tilt your axes so X is along the ramp and Y is perpendicular to it. Gravity (mg) splits into two pieces:",
+            formula: "Down the ramp (parallel):     F_g∥ = m·g·sin(θ)\nInto the ramp (perpendicular): F_g⊥ = m·g·cos(θ) = F_N\nKinetic friction:              f_k  = μ_k · F_N",
+            callout: "<strong>Memory Trick:</strong> <b>S</b>in <b>S</b>lides down the ramp; <b>C</b>os <b>C</b>rushes into the ramp.",
+            calloutType: "callout-amber"
+          },
+          {
+            kicker: "Card 3 of 4 • Worked Example",
+            title: "Stopping by Friction",
+            body: "A block slides across a flat floor at 6 m/s with μ_k = 0.60 (g = 10 m/s²). How far does it slide?",
+            formula: "f_k = μ_k·m·g → a = −μ_k·g = −6 m/s²\n0 = v² + 2·a·d → d = v² / (2·μ_k·g) = 36 / 12 = 3 m",
+            callout: "Notice mass (m) cancels out! A heavy truck and a light car with the same μ_k stop in the exact same distance.",
+            calloutType: "callout-blue"
+          }
+        ],
+        check: {
+          prompt: "A 10 kg box sits on a 30° ramp (sin 30° = 0.5, cos 30° = 0.87). What is the Normal Force F_N (using g = 10 m/s²)?",
+          options: ["100 N", "50 N", "87 N"],
+          correct: 2,
+          explain: "Normal force balances the perpendicular component of gravity: F_N = mg·cos(30°) = 10(10)(0.87) = 87 N."
+        }
+      },
+      {
+        id: "u3_energy",
+        course: "BOTH",
+        num: "3",
+        title: "Work, Energy & Power",
+        desc: "Conservation of mechanical energy, work-energy theorem, and springs.",
+        cards: [
+          {
+            kicker: "Card 1 of 4 • The Big Idea",
+            title: "Energy Is Money in Different Accounts",
+            body: "Kinetic Energy (moving), Gravitational Potential (height), and Spring Potential (squished spring) are just different bank accounts. Without friction, the total money stays constant.",
+            formula: "K = ½·m·v²       U_g = m·g·h       U_s = ½·k·x²\nW = F·d·cos(θ)   W_net = ΔK        P = W / t = F·v",
+            callout: "<strong>When Friction Exists:</strong> Friction steals mechanical energy: E_initial − f_k·d = E_final.",
+            calloutType: "callout-amber"
+          },
+          {
+            kicker: "Card 2 of 4 • Worked Example",
+            title: "Cannon Force via Work-Energy",
+            body: "A 12 kg octopus is accelerated from rest to 17 m/s inside a 2.9 m cannon barrel. Instead of kinematics, use Work-Energy:",
+            formula: "W_net = ΔK → F_net · d = ½ · m · v²\nF_net = (0.5 × 12 × 17²) / 2.9 = 1,734 / 2.9 ≈ 598 N",
+            callout: "Whenever a problem gives you FORCE, DISTANCE, and SPEED (no time!), Work-Energy is 3× faster than kinematics.",
+            calloutType: "callout-blue"
+          }
+        ],
+        check: {
+          prompt: "If you double a car's speed from 10 m/s to 20 m/s, how many times larger does its braking distance become?",
+          options: ["2× larger", "4× larger", "√2× larger"],
+          correct: 1,
+          explain: "Since K = ½mv² and stopping work is f_k·d, doubling v quadruples K (2² = 4), so braking distance becomes 4× larger!"
+        }
+      },
+      {
+        id: "u4_momentum",
+        course: "BOTH",
+        num: "4",
+        title: "Momentum, Impulse & Collisions",
+        desc: "p-vs-t graphs, F·Δt = Δp, elastic vs. inelastic, and center of mass.",
+        cards: [
+          {
+            kicker: "Card 1 of 4 • The Big Idea",
+            title: "Impulse Changes Momentum; Collisions Conserve It",
+            body: "For ONE object hit by an outside force, use Impulse: J = F·Δt = Δp. For TWO objects crashing with no outside force, total momentum before equals total momentum after.",
+            formula: "p = m·v (vector! left = negative, right = positive)\nF_avg = Δp / Δt = area under F-t graph / Δt\nm₁v₁ᵢ + m₂v₂ᵢ = m₁v₁f + m₂v₂f",
+            callout: "<strong>Never Forget Signs:</strong> Moving left is NEGATIVE! Missing a minus sign is the #1 reason students miss collision math.",
+            calloutType: "callout-amber"
+          },
+          {
+            kicker: "Card 2 of 4 • Elastic vs. Inelastic & Center of Mass",
+            title: "Does Kinetic Energy Survive?",
+            body: "Momentum is conserved in BOTH elastic and inelastic collisions. Kinetic Energy is ONLY conserved in ELASTIC collisions. If objects stick together, it's perfectly inelastic (max KE lost).",
+            formula: "Center of Mass Velocity: v_cm = (m₁v₁ + m₂v₂) / (m₁ + m₂)\nIf F_ext = 0 → v_cm NEVER changes during a collision!",
+            callout: "Even if one object stops completely, v_cm stays constant as long as there's no external friction or wall force.",
+            calloutType: "callout-blue"
+          }
+        ],
+        check: {
+          prompt: "A 2 kg ball moving at +6 m/s hits a wall and bounces back at −4 m/s in 0.2 s. What is the magnitude of the average force from the wall?",
+          options: ["20 N", "100 N", "40 N"],
+          correct: 1,
+          explain: "Δp = m(v_f − v_i) = 2(−4 − 6) = −20 kg·m/s. Then |F| = |Δp| / Δt = 20 / 0.2 = 100 N!"
+        }
+      },
+      {
+        id: "u5_rotation",
+        course: "BOTH",
+        num: "5",
+        title: "Torque & Rotational Dynamics",
+        desc: "Torque τ = rFsinθ, moment of inertia I, and angular momentum L = Iω.",
+        cards: [
+          {
+            kicker: "Card 1 of 4 • The Translation Dictionary",
+            title: "Rotation Is Just Linear Physics in Disguise",
+            body: "Every rotational formula is identical to a linear formula you already know—just swap the letters:",
+            formula: "x → θ    v → ω    a → α    m → I    F → τ\nF = m·a       →  τ_net = I·α\nK = ½·m·v²    →  K_rot = ½·I·ω²\np = m·v       →  L = I·ω",
+            callout: "<strong>What Is I (Moment of Inertia)?</strong> It's rotational laziness. Mass far from the spin axis has BIGGER I (harder to spin or stop).",
+            calloutType: "callout-blue"
+          },
+          {
+            kicker: "Card 2 of 4 • Torque & Ice Skater",
+            title: "Why Ice Skaters Spin Faster",
+            body: "Torque is τ = r·F·sin(θ). Pushing at the hinge (r = 0) gives zero torque. When an ice skater pulls her arms in, no external torque acts, so Angular Momentum L = I·ω stays constant: I drops → ω shoots up!",
+            formula: "L_initial = L_final → Iᵢ·ωᵢ = If·ωf",
+            callout: "Pulling arms in INCREASES rotational kinetic energy (because the skater does internal work pulling her arms inward!).",
+            calloutType: "callout-amber"
+          }
+        ],
+        check: {
+          prompt: "A spinning figure skater pulls her arms in, cutting her moment of inertia I in half. What happens to her angular speed ω?",
+          options: ["Stays the same", "Doubles (2ω)", "Cuts in half (ω/2)"],
+          correct: 1,
+          explain: "By conservation of angular momentum (L = Iω), if I becomes I/2, ω must double to 2ω so their product stays constant."
+        }
+      },
+      {
+        id: "u6_shm",
+        course: "BOTH",
+        num: "6",
+        title: "Simple Harmonic Motion (SHM)",
+        desc: "Springs, pendulums, and what actually changes the period T.",
+        cards: [
+          {
+            kicker: "Card 1 of 4 • The Big Idea",
+            title: "Period T Does NOT Depend on Amplitude",
+            body: "Pulling a spring twice as far gives twice the restoring force (F = −kx), so it moves faster and finishes the cycle in the EXACT SAME TIME!",
+            formula: "Spring Period:   T_s = 2π·√(m / k)\nPendulum Period: T_p = 2π·√(L / g)",
+            callout: "<strong>Classic AP Trap:</strong> Changing the MASS on a pendulum does NOT change its period! Changing GRAVITY (like going to the Moon) changes a pendulum's period, NOT a spring's.",
+            calloutType: "callout-amber"
+          }
+        ],
+        check: {
+          prompt: "You quadruple (4×) the mass hanging on a vertical spring. What happens to its oscillation period T?",
+          options: ["Doubles (2T)", "Quadruples (4T)", "Stays the same"],
+          correct: 0,
+          explain: "Since T_s = 2π√(m/k), replacing m with 4m multiplies T by √4 = 2."
+        }
+      },
+      {
+        id: "u7_fluids",
+        course: "BOTH",
+        num: "7",
+        title: "Fluids (APP1 Unit 8)",
+        desc: "Pressure with depth, Archimedes' buoyancy, continuity, and Bernoulli.",
+        cards: [
+          {
+            kicker: "Card 1 of 4 • Static & Moving Fluids",
+            title: "Pressure, Floating & Fast Flow",
+            body: "Pressure depends only on depth (not container shape). Buoyant force equals the weight of the displaced fluid. And when a pipe narrows, fluid speeds up and pressure drops.",
+            formula: "Pressure:   P = P₀ + ρ·g·h\nBuoyancy:   F_b = ρ_fluid · V_submerged · g\nContinuity: A₁·v₁ = A₂·v₂\nBernoulli:  P + ½ρv² + ρgh = constant",
+            callout: "<strong>Floating Rule:</strong> If an object floats at rest, F_b = m_object · g regardless of how deep the pool is.",
+            calloutType: "callout-blue"
+          }
+        ],
+        check: {
+          prompt: "Water flows through a horizontal pipe that narrows to half its cross-sectional area (A₂ = A₁/2). What happens to the water's speed and pressure?",
+          options: ["Speed doubles; pressure drops.", "Speed doubles; pressure rises.", "Speed halves; pressure rises."],
+          correct: 0,
+          explain: "By continuity (A₁v₁ = A₂v₂), halving area doubles speed. By Bernoulli's equation (P + ½ρv² = const), higher speed means lower pressure."
+        }
+      },
+      {
+        id: "u8_appc_calc",
+        course: "APPC",
+        num: "C1",
+        title: "APPC: Calculus Kinematics & Variable Forces",
+        desc: "Derivatives/integrals for x, v, a, drag force F = −bv, and W = ∫F dx.",
+        cards: [
+          {
+            kicker: "AP Physics C • Calculus Bridge",
+            title: "When Acceleration Isn't Constant",
+            body: "In AP Physics 1, acceleration is almost always constant. In AP Physics C, a(t) or F(x) can change—so you use derivatives going down (x → v → a) and integrals going up (a → v → x).",
+            formula: "v(t) = dx/dt      a(t) = dv/dt\nΔx = ∫ v(t) dt    Δv = ∫ a(t) dt\nW = ∫ F(x) dx     F(x) = −dU/dx",
+            callout: "<strong>Equilibrium Trick:</strong> If given potential energy U(x), equilibrium is where dU/dx = 0 (since F = −dU/dx = 0). A minimum (bowl) is stable; a maximum (hill) is unstable.",
+            calloutType: "callout-blue"
+          },
+          {
+            kicker: "AP Physics C • Drag & Terminal Velocity",
+            title: "Air Resistance (F_drag = −bv)",
+            body: "When an object falls with linear drag, net force is mg − bv. At terminal velocity, acceleration reaches zero (dv/dt = 0), so v_term = mg / b. Speed approaches v_term exponentially: v(t) = v_term(1 − e^(−bt/m)).",
+            formula: "m(dv/dt) = mg − bv  →  at v_term, dv/dt = 0  →  v_term = mg / b",
+            callout: "You don't always have to solve the differential equation—just set dv/dt = 0 to find terminal velocity instantly!",
+            calloutType: "callout-amber"
+          }
+        ],
+        check: {
+          prompt: "A particle's potential energy is U(x) = 3x² − 12x (in Joules). Where is the particle in equilibrium (F = 0)?",
+          options: ["x = 0 m", "x = 2 m", "x = 4 m"],
+          correct: 1,
+          explain: "F(x) = −dU/dx = −(6x − 12). Setting F = 0 gives 6x = 12, so x = 2 m."
+        }
+      },
+      {
+        id: "u9_appc_rot_grav",
+        course: "APPC",
+        num: "C2",
+        title: "APPC: Calculus Inertia & Orbits",
+        desc: "I = ∫r² dm, Parallel Axis Theorem, and Universal Gravitation.",
+        cards: [
+          {
+            kicker: "AP Physics C • Moment of Inertia & Gravity",
+            title: "Parallel Axis & Orbital Energy",
+            body: "Instead of memorizing every pivot point, use the Parallel Axis Theorem to shift I from the center of mass to any parallel axis distance d away. For orbits, remember total mechanical energy is negative.",
+            formula: "Parallel Axis: I = I_cm + M·d²\nGravity Force: F = G·M·m / r²\nOrbital Speed: v_orbit = √(G·M / r)\nEscape Speed:  v_esc = √(2·G·M / r)",
+            callout: "<strong>Escape vs. Orbit:</strong> Escape speed is always √2 times orbital speed at the same radius r!",
+            calloutType: "callout-blue"
+          }
+        ],
+        check: {
+          prompt: "A uniform rod of mass M and length L has I_cm = (1/12)ML² about its center. Using the Parallel Axis Theorem, what is I about one end (d = L/2)?",
+          options: ["(1/3)ML²", "(1/6)ML²", "(7/12)ML²"],
+          correct: 0,
+          explain: "I = I_cm + Md² = (1/12)ML² + M(L/2)² = (1/12 + 3/12)ML² = (4/12)ML² = (1/3)ML²."
+        }
+      }
+    ];
+
+    // ---------- PRACTICE QUESTIONS (20 SCALED QUESTIONS) ----------
+    const QUESTIONS = [
+      {
+        id: "q1", topic: "momentum", course: "app1", diff: "Warm-Up",
+        title: "Impulse-Momentum vs. Conservation",
+        prompt: "A 0.15 kg baseball hits a brick wall at +30 m/s and bounces straight back at −20 m/s. Looking ONLY at the baseball as our system, which statement is true?",
+        options: [
+          { label: "Momentum is conserved because Newton's 3rd Law applies.", trap: "Trap: Newton's 3rd Law conserves momentum for ball + wall together, NOT the ball alone." },
+          { label: "Momentum changes because the wall exerts an external net impulse.", trap: "" },
+          { label: "Momentum is unchanged because speed is a scalar.", trap: "Trap: Momentum is a vector! Reversing direction creates Δv = −50 m/s." },
+          { label: "Momentum stays constant because gravity is vertical.", trap: "Trap: The wall's normal force acts horizontally during impact." }
+        ],
+        correct: 1,
+        explain: "The wall is external to the baseball system, so its normal force delivers an impulse J = F·Δt = Δp, changing the ball's momentum."
+      },
+      {
+        id: "q2", topic: "momentum", course: "app1", diff: "Easy",
+        title: "Mental Math: Impulse & Average Force",
+        prompt: "A 1,500 kg car starts from rest and accelerates to 12 m/s in 1.5 s during a rear-end crash. What is the magnitude of the average net force on the car?",
+        options: [
+          { label: "9,000 N (9 kN)", trap: "Trap: Check your division: 18,000 / 1.5 = 12,000, not 9,000." },
+          { label: "12,000 N (12 kN)", trap: "" },
+          { label: "18,000 N (18 kN)", trap: "Trap: 18,000 kg·m/s is Δp, not Force. You still must divide by Δt = 1.5 s." },
+          { label: "27,000 N (27 kN)", trap: "Trap: Multiplying Δp by Δt instead of dividing (F = Δp / Δt)." }
+        ],
+        correct: 1,
+        explain: "Δp = m·Δv = 1,500 × 12 = 18,000 kg·m/s. Average force F = Δp / Δt = 18,000 / 1.5 = 12,000 N (12 kN)."
+      },
+      {
+        id: "q3", topic: "kinematics", course: "app1", diff: "Easy",
+        title: "2D Projectile at Maximum Height",
+        prompt: "A 10 kg cannonball is launched at 20 m/s at 60° above horizontal (cos 60° = 0.5). At the exact top of its arc, what is its momentum?",
+        options: [
+          { label: "0 kg·m/s", trap: "Trap: Only v_y = 0 at the top. Horizontal speed v_x never turns off!" },
+          { label: "100 kg·m/s horizontally", trap: "" },
+          { label: "200 kg·m/s horizontally", trap: "Trap: That uses full launch speed (20 m/s) instead of v_x = 20 cos 60° = 10 m/s." },
+          { label: "173 kg·m/s horizontally", trap: "Trap: That uses sin 60° instead of cos 60°." }
+        ],
+        correct: 1,
+        explain: "At max height, v_y = 0 and v_x = 20·cos(60°) = 10 m/s. Thus p = 10 × 10 = 100 kg·m/s horizontally."
+      },
+      {
+        id: "q4", topic: "momentum", course: "app1", diff: "Medium",
+        title: "Reading Momentum vs. Time Graphs",
+        prompt: "The graph shows an object's momentum vs. time. During which interval is the net force nonzero, and what does Velocity vs. Time look like there?",
+        svg: `<svg viewBox="0 0 400 135" xmlns="http://www.w3.org/2000/svg">
+          <line x1="45" y1="15" x2="45" y2="108" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="45" y1="108" x2="370" y2="108" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="140" y1="15" x2="140" y2="108" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+          <line x1="255" y1="15" x2="255" y2="108" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+          <path d="M 45 108 L 140 108 L 255 30 L 355 30" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+          <text x="18" y="62" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 18 62)">p (kg·m/s)</text>
+          <text x="45" y="124" text-anchor="middle" font-size="11" fill="#64748b">0</text>
+          <text x="140" y="124" text-anchor="middle" font-size="11" fill="#64748b">t₁</text>
+          <text x="255" y="124" text-anchor="middle" font-size="11" fill="#64748b">t₂</text>
+          <text x="355" y="124" text-anchor="middle" font-size="11" fill="#64748b">t₃</text>
+        </svg>`,
+        options: [
+          { label: "t₁ to t₂; velocity increases linearly from 0.", trap: "" },
+          { label: "t₂ to t₃; velocity stays constant.", trap: "Trap: Flat momentum means slope = 0, so F_net = Δp/Δt = 0." },
+          { label: "t₁ to t₂; velocity is constant and positive.", trap: "Trap: Constant slope on a p-t graph means constant FORCE, while velocity increases linearly." },
+          { label: "0 to t₁; velocity curves upward.", trap: "Trap: From 0 to t₁, p = 0 so the object is at rest." }
+        ],
+        correct: 0,
+        explain: "Slope of p-vs-t equals F_net, which is nonzero only on t₁ to t₂. Since v = p/m, velocity rises linearly from 0."
+      },
+      {
+        id: "q5", topic: "forces", course: "app1", diff: "Medium",
+        title: "Friction Stopping Distance",
+        prompt: "A 5 kg crate slides across a rough floor at 6 m/s and stops in 3 m. Using g = 10 m/s², what is μ_k?",
+        options: [
+          { label: "0.12", trap: "Trap: You divided by the 5 kg mass! Mass cancels out in W_f = ΔK." },
+          { label: "0.20", trap: "Trap: You forgot to square velocity (v / gd instead of v² / 2gd)." },
+          { label: "0.60", trap: "" },
+          { label: "1.20", trap: "Trap: You forgot the factor of 2 in v² = 2·μ·g·d." }
+        ],
+        correct: 2,
+        explain: "μ_k = v² / (2gd) = 36 / (2 × 10 × 3) = 36 / 60 = 0.60."
+      },
+      {
+        id: "q6", topic: "momentum", course: "app1", diff: "Medium",
+        title: "Stick-Together Collision & Kinetic Energy",
+        prompt: "A 3 kg cart moving right at 4 m/s collides with and sticks to an identical 3 kg cart at rest. Find their final speed and whether KE is conserved.",
+        options: [
+          { label: "2 m/s; yes, KE is conserved.", trap: "Trap: Sticking together (perfectly inelastic) ALWAYS loses kinetic energy." },
+          { label: "2 m/s; no, half the initial KE is lost.", trap: "" },
+          { label: "4 m/s; no, KE increases.", trap: "Trap: Doubling total moving mass from 3 kg to 6 kg halves the speed." },
+          { label: "1 m/s; no, 75% of KE is lost.", trap: "Trap: Total mass is 6 kg, not 12 kg, so v_f = 12 / 6 = 2 m/s." }
+        ],
+        correct: 1,
+        explain: "3(4) = 6·v_f → v_f = 2 m/s. KE_i = ½(3)(16) = 24 J; KE_f = ½(6)(4) = 12 J (half lost)."
+      },
+      {
+        id: "q7", topic: "kinematics", course: "app1", diff: "Medium-Hard",
+        title: "Horizontal Range After Mid-Air Collision",
+        prompt: "After a mid-air collision at a height of 5 m, a 2 kg object flies horizontally right at 15 m/s (g = 10 m/s²). How far horizontally does it travel before hitting the ground?",
+        options: [
+          { label: "7.5 m", trap: "Trap: Uses t = h/g = 0.5 s instead of t = √(2h/g)." },
+          { label: "15 m", trap: "" },
+          { label: "21.2 m", trap: "Trap: Uses t = √2 s, forgetting the 2 in 2h/g = 10/10 = 1." },
+          { label: "30 m", trap: "Trap: Uses t = 2h/g = 2 s without taking the square root." }
+        ],
+        correct: 1,
+        explain: "Fall time t = √(2×5 / 10) = 1 s. Horizontal distance Δx = v_x·t = 15 × 1 = 15 m."
+      },
+      {
+        id: "q8", topic: "momentum", course: "app1", diff: "Hard",
+        title: "2D Mid-Air Head-On Collision",
+        prompt: "At max height, a 6 kg drone moving right at +8 m/s hits a 2 kg bird flying left at −4 m/s. The drone drops straight down (v_x = 0). How fast does the bird move horizontally right after?",
+        options: [
+          { label: "5 m/s right", trap: "Trap: 40 / 8 = 5 m/s assumes they stuck together." },
+          { label: "20 m/s right", trap: "" },
+          { label: "28 m/s right", trap: "Trap: Added the bird's momentum (+8) instead of subtracting (−8) for leftward motion." },
+          { label: "10 m/s right", trap: "Trap: Divided 40 by 4 instead of the bird's 2 kg mass." }
+        ],
+        correct: 1,
+        explain: "p_i = 6(8) + 2(−4) = 40 kg·m/s = 6(0) + 2·v_f → v_f = 20 m/s right."
+      },
+      {
+        id: "q9", topic: "energy", course: "app1", diff: "Hard",
+        title: "Rotational Inertia & Angular Momentum",
+        prompt: "A turntable (I = 0.4 kg·m²) spins at 10 rad/s. A lump of clay drops straight onto it, raising total I to 0.5 kg·m². What is the new angular speed?",
+        options: [
+          { label: "12.5 rad/s", trap: "Trap: Increasing I must SLOW down the spin, not speed it up." },
+          { label: "8.0 rad/s", trap: "" },
+          { label: "5.0 rad/s", trap: "Trap: Check L_i = I_i·ω_i = 0.4 × 10 = 4.0, then divide by 0.5." },
+          { label: "10.0 rad/s", trap: "Trap: Angular speed only stays constant if I doesn't change." }
+        ],
+        correct: 1,
+        explain: "L_i = L_f → (0.4)(10) = (0.5)ω_f → ω_f = 4.0 / 0.5 = 8.0 rad/s."
+      },
+      {
+        id: "q10", topic: "forces", course: "app1", diff: "Challenge",
+        title: "Collision + Friction + Center of Mass",
+        prompt: "On a rough floor (μ_k = 0.25, g = 10 m/s²), a 4 kg block at 10 m/s hits and sticks to a 4 kg block at rest. How far do they slide before stopping, and does v_cm stay constant during the slide?",
+        options: [
+          { label: "5 m; yes, v_cm stays constant.", trap: "Trap: External friction acts DURING the slide, slowing the center of mass to 0." },
+          { label: "20 m; no, v_cm decreases to 0.", trap: "Trap: Used initial 10 m/s instead of post-collision 5 m/s." },
+          { label: "5 m; no, v_cm decreases to 0.", trap: "" },
+          { label: "2.5 m; no, v_cm decreases to 0.", trap: "Trap: v_f² / (2μg) = 25 / 5 = 5 m, not 2.5 m." }
+        ],
+        correct: 2,
+        explain: "Collision: 4(10) = 8·v_f → v_f = 5 m/s. Slide: d = 25 / (2 × 0.25 × 10) = 5 m. Friction is external, so v_cm drops to 0."
+      },
+      {
+        id: "q11", topic: "appc", course: "appc", diff: "APPC",
+        title: "APPC: Calculus Velocity from Acceleration",
+        prompt: "A particle starts from rest at t = 0 with acceleration a(t) = 6t (m/s²). What is its velocity at t = 2 s?",
+        options: [
+          { label: "6 m/s", trap: "Trap: You differentiated instead of integrating (da/dt = 6)." },
+          { label: "12 m/s", trap: "" },
+          { label: "24 m/s", trap: "Trap: Forgot the ½ when integrating ∫6t dt = 3t²." },
+          { label: "8 m/s", trap: "Trap: Integrated to t³ instead of 3t²." }
+        ],
+        correct: 1,
+        explain: "v(t) = ∫a(t) dt = ∫6t dt = 3t². At t = 2 s, v(2) = 3(4) = 12 m/s."
+      },
+      {
+        id: "q12", topic: "appc", course: "appc", diff: "APPC",
+        title: "APPC: Equilibrium from Potential Energy",
+        prompt: "A particle's potential energy is U(x) = 2x² − 8x + 5. At what position x is the net force on the particle zero?",
+        options: [
+          { label: "x = 2 m", trap: "" },
+          { label: "x = 4 m", trap: "Trap: Forgot to divide by 4 when solving 4x − 8 = 0." },
+          { label: "x = −2 m", trap: "Trap: Sign error when solving 4x − 8 = 0." },
+          { label: "x = 0 m", trap: "Trap: At x = 0, F = −dU/dx = +8 N, not 0." }
+        ],
+        correct: 0,
+        explain: "F(x) = −dU/dx = −(4x − 8). Setting F = 0 gives 4x = 8 → x = 2 m."
+      }
+    ];
+
+    // ---------- DOM REFS ----------
+    const btnApp1 = document.getElementById("btn-app1");
+    const btnAppc = document.getElementById("btn-appc");
+    const heroTitle = document.getElementById("hero-course-title");
+    const heroSub = document.getElementById("hero-course-sub");
+    const xpDisplay = document.getElementById("xp-display");
+    const unitsDoneLabel = document.getElementById("units-done-label");
+    const unitsPctLabel = document.getElementById("units-pct-label");
+    const heroFill = document.getElementById("hero-progress-fill");
+    const unitList = document.getElementById("unit-list");
+    const learnHome = document.getElementById("learn-home");
+    const lessonReader = document.getElementById("lesson-reader");
+
+    // ---------- COURSE SWITCHER ----------
+    function setCourse(c) {
+      state.course = c;
+      saveState();
+      btnApp1.classList.toggle("active", c === "APP1");
+      btnAppc.classList.toggle("active", c === "APPC");
+      renderLearnHome();
+    }
+    btnApp1.addEventListener("click", () => setCourse("APP1"));
+    btnAppc.addEventListener("click", () => setCourse("APPC"));
+
+    // ---------- LEARN TAB ----------
+    let activeUnit = null;
+    let activeCardIdx = 0;
+
+    function getVisibleUnits() {
+      return UNITS.filter(u => state.course === "APPC" ? true : u.course === "BOTH");
+    }
+
+    function renderLearnHome() {
+      const visible = getVisibleUnits();
+      const doneCount = visible.filter(u => state.completedUnits.includes(u.id)).length;
+      const pct = Math.round((doneCount / visible.length) * 100);
+
+      heroTitle.textContent = state.course === "APP1" ? "AP Physics 1 Path" : "AP Physics C: Mechanics Path";
+      heroSub.textContent = state.course === "APP1"
+        ? "Intuition first, formulas second. Master all 7 core algebra-based units."
+        : "Full mechanics foundation PLUS calculus derivatives, integrals, drag, and orbits.";
+      xpDisplay.textContent = `${state.xp} XP`;
+      unitsDoneLabel.textContent = `${doneCount} of ${visible.length} units mastered`;
+      unitsPctLabel.textContent = `${pct}%`;
+      heroFill.style.width = `${pct}%`;
+
+      unitList.innerHTML = "";
+      visible.forEach(u => {
+        const isDone = state.completedUnits.includes(u.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "unit-card";
+        btn.innerHTML = `
+          <div class="unit-left">
+            <div class="unit-num ${isDone ? "done" : (u.course === "APPC" ? "calc" : "")}">${isDone ? "✓" : u.num}</div>
+            <div class="unit-info">
+              <h3>${u.title}</h3>
+              <p>${u.desc}</p>
+            </div>
+          </div>
+          <div class="unit-right">
+            <span class="tag ${isDone ? "tag-green" : (u.course === "APPC" ? "tag-purple" : "tag-blue")}">
+              ${isDone ? "Mastered" : (u.course === "APPC" ? "APPC" : "APP1")}
+            </span>
+          </div>`;
+        btn.addEventListener("click", () => openUnit(u));
+        unitList.appendChild(btn);
+      });
+    }
+
+    function openUnit(unit) {
+      activeUnit = unit;
+      activeCardIdx = 0;
+      learnHome.classList.add("hidden");
+      lessonReader.classList.remove("hidden");
+      renderLessonCard();
+    }
+
+    function renderLessonCard() {
+      const totalSteps = activeUnit.cards.length + 1; // +1 for quick check
+      const dots = document.getElementById("lesson-dots");
+      dots.innerHTML = "";
+      for (let i = 0; i < totalSteps; i++) {
+        const d = document.createElement("div");
+        d.className = `step-dot ${i < activeCardIdx ? "done" : (i === activeCardIdx ? "active" : "")}`;
+        dots.appendChild(d);
+      }
+
+      const prevBtn = document.getElementById("lesson-prev-btn");
+      const nextBtn = document.getElementById("lesson-next-btn");
+      prevBtn.style.visibility = activeCardIdx === 0 ? "hidden" : "visible";
+
+      const content = document.getElementById("lesson-content");
+      if (activeCardIdx < activeUnit.cards.length) {
+        const c = activeUnit.cards[activeCardIdx];
+        document.getElementById("lesson-kicker").textContent = c.kicker;
+        document.getElementById("lesson-title").textContent = c.title;
+        let html = `<p class="lesson-body">${c.body}</p>`;
+        if (c.svg) html += `<div class="svg-box">${c.svg}</div>`;
+        if (c.formula) html += `<pre class="formula-box">${c.formula}</pre>`;
+        if (c.callout) html += `<div class="callout ${c.calloutType || "callout-blue"}">${c.callout}</div>`;
+        content.innerHTML = html;
+        nextBtn.textContent = activeCardIdx === activeUnit.cards.length - 1 ? "Quick Check →" : "Next →";
+        nextBtn.className = "btn btn-primary";
+        nextBtn.disabled = false;
+      } else {
+        const chk = activeUnit.check;
+        document.getElementById("lesson-kicker").textContent = "Unit Quick Check (+25 XP)";
+        document.getElementById("lesson-title").textContent = chk.prompt;
+        content.innerHTML = `<div id="chk-opts" class="opt-list"></div><div id="chk-fb" class="feedback-box hidden"></div>`;
+        const optsEl = document.getElementById("chk-opts");
+        const letters = ["A", "B", "C"];
+        chk.options.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="opt-text">${opt}</span>`;
+          b.addEventListener("click", () => {
+            optsEl.querySelectorAll("button").forEach((x, xi) => {
+              x.disabled = true;
+              if (xi === chk.correct) x.classList.add("opt-correct");
+              else if (xi === i) x.classList.add("opt-wrong");
+              else x.classList.add("opt-dim");
+            });
+            const fb = document.getElementById("chk-fb");
+            fb.classList.remove("hidden", "ok", "bad");
+            const ok = i === chk.correct;
+            fb.classList.add(ok ? "ok" : "bad");
+            fb.innerHTML = `<strong>${ok ? "✓ Nailed it! (+25 XP)" : "✗ Good try — here's why:"}</strong><p style="margin:0.3rem 0 0;">${chk.explain}</p>`;
+            if (!state.completedUnits.includes(activeUnit.id)) {
+              state.completedUnits.push(activeUnit.id);
+              state.xp += 25;
+              saveState();
+            }
+            nextBtn.disabled = false;
+          });
+          optsEl.appendChild(b);
+        });
+        nextBtn.textContent = "Finish Unit ✓";
+        nextBtn.className = "btn btn-green";
+        nextBtn.disabled = true;
+      }
+    }
+
+    document.getElementById("lesson-back-btn").addEventListener("click", () => {
+      lessonReader.classList.add("hidden");
+      learnHome.classList.remove("hidden");
+      renderLearnHome();
+    });
+    document.getElementById("lesson-prev-btn").addEventListener("click", () => {
+      if (activeCardIdx > 0) { activeCardIdx--; renderLessonCard(); }
+    });
+    document.getElementById("lesson-next-btn").addEventListener("click", () => {
+      if (activeCardIdx < activeUnit.cards.length) {
+        activeCardIdx++;
+        renderLessonCard();
+      } else {
+        lessonReader.classList.add("hidden");
+        learnHome.classList.remove("hidden");
+        renderLearnHome();
+      }
+    });
+
+    // ---------- PRACTICE TAB ----------
+    let quizFilter = "all";
+    let quizPool = [...QUESTIONS];
+    let qIdx = 0;
+    let sessCorrect = 0;
+    let sessTotal = 0;
+    let qAnswered = false;
+
+    function buildQuizPool() {
+      if (quizFilter === "all") quizPool = [...QUESTIONS];
+      else if (quizFilter === "app1") quizPool = QUESTIONS.filter(q => q.course === "app1");
+      else if (quizFilter === "appc") quizPool = QUESTIONS.filter(q => q.course === "appc");
+      else if (quizFilter === "missed") {
+        quizPool = QUESTIONS.filter(q => state.missedIds.includes(q.id));
+        if (quizPool.length === 0) quizPool = [...QUESTIONS];
+      } else {
+        quizPool = QUESTIONS.filter(q => q.topic === quizFilter);
+      }
+      qIdx = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      qAnswered = false;
+      const q = quizPool[qIdx];
+      document.getElementById("quiz-counter").textContent = `Question ${qIdx + 1} of ${quizPool.length}`;
+      document.getElementById("quiz-diff").textContent = q.diff;
+      document.getElementById("quiz-title").textContent = q.title;
+      document.getElementById("quiz-prompt").textContent = q.prompt;
+      document.getElementById("quiz-score-inline").textContent = `Session: ${sessCorrect} / ${sessTotal}`;
+
+      const svgEl = document.getElementById("quiz-svg");
+      if (q.svg) { svgEl.innerHTML = q.svg; svgEl.classList.remove("hidden"); }
+      else { svgEl.innerHTML = ""; svgEl.classList.add("hidden"); }
+
+      document.getElementById("quiz-feedback").classList.add("hidden");
+      const nextBtn = document.getElementById("quiz-next-btn");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = qIdx === quizPool.length - 1 ? "Restart Set ↻" : "Next Question →";
+
+      const optsEl = document.getElementById("quiz-options");
+      optsEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn";
+        b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="opt-text">${opt.label}</span>`;
+        b.addEventListener("click", () => handleQuizAnswer(i));
+        optsEl.appendChild(b);
+      });
+    }
+
+    function handleQuizAnswer(pick) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const q = quizPool[qIdx];
+      const ok = pick === q.correct;
+
+      sessTotal++;
+      state.quizAnswered++;
+      if (ok) {
+        sessCorrect++;
+        state.quizCorrect++;
+        state.xp += 15;
+        state.missedIds = state.missedIds.filter(id => id !== q.id);
+      } else if (!state.missedIds.includes(q.id)) {
+        state.missedIds.push(q.id);
+      }
+      if (state.topicStats[q.topic]) {
+        state.topicStats[q.topic].t++;
+        if (ok) state.topicStats[q.topic].c++;
+      }
+      saveState();
+
+      document.getElementById("quiz-score-inline").textContent = `Session: ${sessCorrect} / ${sessTotal}`;
+      document.getElementById("quiz-options").querySelectorAll("button").forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct) b.classList.add("opt-correct");
+        else if (i === pick) b.classList.add("opt-wrong");
+        else b.classList.add("opt-dim");
+      });
+
+      const fb = document.getElementById("quiz-feedback");
+      fb.classList.remove("hidden", "ok", "bad");
+      fb.classList.add(ok ? "ok" : "bad");
+      document.getElementById("quiz-fb-head").textContent = ok ? "✓ Correct! (+15 XP)" : "✗ Not quite — here's the trap breakdown";
+      document.getElementById("quiz-fb-exp").textContent = q.explain;
+
+      const trapsEl = document.getElementById("quiz-fb-traps");
+      trapsEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, i) => {
+        if (opt.trap) {
+          const p = document.createElement("p");
+          if (i === pick) p.className = "trap-picked";
+          p.textContent = `${letters[i]}: ${opt.trap}`;
+          trapsEl.appendChild(p);
+        }
+      });
+
+      document.getElementById("quiz-next-btn").classList.remove("hidden");
+    }
+
+    document.getElementById("quiz-next-btn").addEventListener("click", () => {
+      qIdx = (qIdx + 1) % quizPool.length;
+      renderQuizQuestion();
+    });
+    document.getElementById("quiz-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-filter]");
+      if (!btn) return;
+      quizFilter = btn.dataset.filter;
+      document.querySelectorAll("#quiz-filters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      buildQuizPool();
+    });
+
+    // ---------- SOLVE TAB (INTERACTIVE LAB) ----------
+    let activeSolver = "projectile";
+    function renderSolver() {
+      const box = document.getElementById("solver-body");
+      if (activeSolver === "projectile") {
+        box.innerHTML = `
+          <h3 style="margin:0 0 0.75rem;">2D Projectile Motion Solver</h3>
+          <div class="solver-grid">
+            <div>
+              <div class="input-group"><label>Launch Speed v₀ <span id="p-v-val">17 m/s</span></label><input id="p-v" type="range" min="5" max="40" value="17"></div>
+              <div class="input-group"><label>Angle θ <span id="p-a-val">35°</span></label><input id="p-a" type="range" min="5" max="85" value="35"></div>
+              <div class="input-group"><label>Start Height h₀ <span id="p-h-val">0 m</span></label><input id="p-h" type="range" min="0" max="20" value="0"></div>
+            </div>
+            <div class="stat-grid" id="p-out"></div>
+          </div>`;
+        const updateP = () => {
+          const v = +document.getElementById("p-v").value;
+          const deg = +document.getElementById("p-a").value;
+          const h0 = +document.getElementById("p-h").value;
+          document.getElementById("p-v-val").textContent = `${v} m/s`;
+          document.getElementById("p-a-val").textContent = `${deg}°`;
+          document.getElementById("p-h-val").textContent = `${h0} m`;
+          const rad = deg * Math.PI / 180, g = 9.8;
+          const vx = v * Math.cos(rad), vy = v * Math.sin(rad);
+          const tTop = vy / g;
+          const hMax = h0 + (vy * vy) / (2 * g);
+          const tTot = (vy + Math.sqrt(vy * vy + 2 * g * h0)) / g;
+          const dx = vx * tTot;
+          document.getElementById("p-out").innerHTML = `
+            <div class="stat-box"><span>Horizontal v_x</span><strong>${vx.toFixed(2)} m/s</strong></div>
+            <div class="stat-box"><span>Max Height</span><strong>${hMax.toFixed(2)} m</strong></div>
+            <div class="stat-box"><span>Time in Air</span><strong>${tTot.toFixed(2)} s</strong></div>
+            <div class="stat-box"><span>Range Δx</span><strong>${dx.toFixed(2)} m</strong></div>`;
+        };
+        ["p-v", "p-a", "p-h"].forEach(id => document.getElementById(id).addEventListener("input", updateP));
+        updateP();
+      } else if (activeSolver === "ramp") {
+        box.innerHTML = `
+          <h3 style="margin:0 0 0.75rem;">Incline Ramp &amp; Friction Solver</h3>
+          <div class="solver-grid">
+            <div>
+              <div class="input-group"><label>Mass m <span id="r-m-val">10 kg</span></label><input id="r-m" type="range" min="1" max="50" value="10"></div>
+              <div class="input-group"><label>Ramp Angle θ <span id="r-a-val">30°</span></label><input id="r-a" type="range" min="5" max="75" value="30"></div>
+              <div class="input-group"><label>Friction μ_k <span id="r-u-val">0.20</span></label><input id="r-u" type="range" min="0" max="0.8" step="0.05" value="0.20"></div>
+            </div>
+            <div class="stat-grid" id="r-out"></div>
+          </div>`;
+        const updateR = () => {
+          const m = +document.getElementById("r-m").value;
+          const deg = +document.getElementById("r-a").value;
+          const mu = +document.getElementById("r-u").value;
+          document.getElementById("r-m-val").textContent = `${m} kg`;
+          document.getElementById("r-a-val").textContent = `${deg}°`;
+          document.getElementById("r-u-val").textContent = mu.toFixed(2);
+          const rad = deg * Math.PI / 180, g = 9.8;
+          const fgPar = m * g * Math.sin(rad);
+          const fn = m * g * Math.cos(rad);
+          const fk = mu * fn;
+          const a = Math.max(0, (fgPar - fk) / m);
+          document.getElementById("r-out").innerHTML = `
+            <div class="stat-box"><span>mg·sin(θ)</span><strong>${fgPar.toFixed(1)} N</strong></div>
+            <div class="stat-box"><span>Normal F_N</span><strong>${fn.toFixed(1)} N</strong></div>
+            <div class="stat-box"><span>Friction f_k</span><strong>${fk.toFixed(1)} N</strong></div>
+            <div class="stat-box"><span>Acceleration a</span><strong>${a.toFixed(2)} m/s²</strong></div>`;
+        };
+        ["r-m", "r-a", "r-u"].forEach(id => document.getElementById(id).addEventListener("input", updateR));
+        updateR();
+      } else if (activeSolver === "collision") {
+        box.innerHTML = `
+          <h3 style="margin:0 0 0.75rem;">1D Stick-Together Collision Lab</h3>
+          <div class="solver-grid">
+            <div>
+              <div class="input-group"><label>Mass 1 (m₁) <span id="c-m1-val">4 kg</span></label><input id="c-m1" type="range" min="1" max="20" value="4"></div>
+              <div class="input-group"><label>Velocity 1 (v₁ᵢ) <span id="c-v1-val">6 m/s</span></label><input id="c-v1" type="range" min="-15" max="15" value="6"></div>
+              <div class="input-group"><label>Mass 2 (m₂) <span id="c-m2-val">2 kg</span></label><input id="c-m2" type="range" min="1" max="20" value="2"></div>
+              <div class="input-group"><label>Velocity 2 (v₂ᵢ) <span id="c-v2-val">0 m/s</span></label><input id="c-v2" type="range" min="-15" max="15" value="0"></div>
+            </div>
+            <div class="stat-grid" id="c-out"></div>
+          </div>`;
+        const updateC = () => {
+          const m1 = +document.getElementById("c-m1").value, v1 = +document.getElementById("c-v1").value;
+          const m2 = +document.getElementById("c-m2").value, v2 = +document.getElementById("c-v2").value;
+          document.getElementById("c-m1-val").textContent = `${m1} kg`;
+          document.getElementById("c-v1-val").textContent = `${v1} m/s`;
+          document.getElementById("c-m2-val").textContent = `${m2} kg`;
+          document.getElementById("c-v2-val").textContent = `${v2} m/s`;
+          const pTot = m1 * v1 + m2 * v2;
+          const vf = pTot / (m1 + m2);
+          const kei = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+          const kef = 0.5 * (m1 + m2) * vf * vf;
+          document.getElementById("c-out").innerHTML = `
+            <div class="stat-box"><span>Total Momentum</span><strong>${pTot.toFixed(1)} kg·m/s</strong></div>
+            <div class="stat-box"><span>Final Velocity v_f</span><strong>${vf.toFixed(2)} m/s</strong></div>
+            <div class="stat-box"><span>Initial KE</span><strong>${kei.toFixed(1)} J</strong></div>
+            <div class="stat-box"><span>KE Lost</span><strong>${(kei - kef).toFixed(1)} J</strong></div>`;
+        };
+        ["c-m1", "c-v1", "c-m2", "c-v2"].forEach(id => document.getElementById(id).addEventListener("input", updateC));
+        updateC();
+      } else {
+        box.innerHTML = `
+          <h3 style="margin:0 0 0.75rem;">Impulse &amp; Average Impact Force</h3>
+          <div class="solver-grid">
+            <div>
+              <div class="input-group"><label>Mass m <span id="i-m-val">1500 kg</span></label><input id="i-m" type="range" min="1" max="3000" value="1500"></div>
+              <div class="input-group"><label>Change in Speed Δv <span id="i-dv-val">20 m/s</span></label><input id="i-dv" type="range" min="1" max="50" value="20"></div>
+              <div class="input-group"><label>Impact Time Δt <span id="i-dt-val">1.4 s</span></label><input id="i-dt" type="range" min="0.1" max="5" step="0.1" value="1.4"></div>
+            </div>
+            <div class="stat-grid" id="i-out"></div>
+          </div>`;
+        const updateI = () => {
+          const m = +document.getElementById("i-m").value;
+          const dv = +document.getElementById("i-dv").value;
+          const dt = +document.getElementById("i-dt").value;
+          document.getElementById("i-m-val").textContent = `${m} kg`;
+          document.getElementById("i-dv-val").textContent = `${dv} m/s`;
+          document.getElementById("i-dt-val").textContent = `${dt.toFixed(1)} s`;
+          const dp = m * dv, f = dp / dt;
+          document.getElementById("i-out").innerHTML = `
+            <div class="stat-box"><span>Impulse Δp</span><strong>${dp.toLocaleString()} kg·m/s</strong></div>
+            <div class="stat-box"><span>Avg Force (N)</span><strong>${Math.round(f).toLocaleString()} N</strong></div>
+            <div class="stat-box"><span>Avg Force (kN)</span><strong>${(f / 1000).toFixed(2)} kN</strong></div>
+            <div class="stat-box"><span>Acceleration</span><strong>${(dv / dt).toFixed(1)} m/s²</strong></div>`;
+        };
+        ["i-m", "i-dv", "i-dt"].forEach(id => document.getElementById(id).addEventListener("input", updateI));
+        updateI();
+      }
+    }
+
+    document.getElementById("solver-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-solver]");
+      if (!btn) return;
+      activeSolver = btn.dataset.solver;
+      document.querySelectorAll("#solver-tabs .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderSolver();
+    });
+
+    // ---------- PROGRESS TAB ----------
+    function renderProgress() {
+      document.getElementById("stat-xp").textContent = state.xp;
+      const acc = state.quizAnswered ? Math.round((state.quizCorrect / state.quizAnswered) * 100) : 0;
+      document.getElementById("stat-acc").textContent = `${acc}%`;
+      document.getElementById("stat-units").textContent = `${state.completedUnits.length}`;
+
+      const labels = {
+        kinematics: "1D & 2D Kinematics",
+        forces: "Forces & Friction",
+        energy: "Energy & Rotation",
+        momentum: "Momentum & Collisions",
+        appc: "APPC Calculus Mechanics"
+      };
+      const barsEl = document.getElementById("topic-bars");
+      barsEl.innerHTML = "";
+      Object.entries(labels).forEach(([k, name]) => {
+        const st = state.topicStats[k] || { c: 0, t: 0 };
+        const pct = st.t ? Math.round((st.c / st.t) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div class="bar-row-meta"><span>${name}</span><span>${st.c}/${st.t} (${pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+        barsEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("reset-progress-btn").addEventListener("click", () => {
+      state = {
+        course: state.course, xp: 0, completedUnits: [], quizAnswered: 0, quizCorrect: 0, missedIds: [],
+        topicStats: { kinematics:{c:0,t:0}, forces:{c:0,t:0}, energy:{c:0,t:0}, momentum:{c:0,t:0}, rotation:{c:0,t:0}, appc:{c:0,t:0} }
+      };
+      saveState();
+      renderLearnHome();
+      renderProgress();
+    });
+
+    // ---------- NAVIGATION & MODAL ----------
+    const tabs = {
+      learn: document.getElementById("tab-learn"),
+      practice: document.getElementById("tab-practice"),
+      solve: document.getElementById("tab-solve"),
+      progress: document.getElementById("tab-progress")
+    };
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll(".nav-item").forEach(x => x.classList.toggle("active", x === btn));
+        Object.entries(tabs).forEach(([k, el]) => el.classList.toggle("hidden", k !== t));
+        if (t === "learn") renderLearnHome();
+        if (t === "practice") buildQuizPool();
+        if (t === "solve") renderSolver();
+        if (t === "progress") renderProgress();
+      });
+    });
+
+    const modal = document.getElementById("install-modal");
+    document.getElementById("install-help-btn").addEventListener("click", () => modal.classList.remove("hidden"));
+    document.getElementById("close-modal-btn").addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    // ---------- INIT ----------
+    loadState();
+    setCourse(state.course);
+    buildQuizPool();
+    renderSolver();
+    renderProgress();
+  </script>
+</body>
+</html>
