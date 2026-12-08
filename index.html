@@ -311,8 +311,10 @@
     .qa-input-row { display: flex; gap: 0.45rem; }
     .qa-input {
       flex: 1; border: 1px solid var(--border); border-radius: 10px;
-      padding: 0.48rem 0.75rem; font-size: 0.84rem; font-family: inherit; background: var(--surface);
+      padding: 0.48rem 0.75rem; font-size: 0.84rem; font-family: inherit;
+      background: var(--surface); color: #ffffff;
     }
+    .qa-input::placeholder { color: var(--muted); opacity: 1; }
     .qa-answer {
       margin-top: 0.7rem; display: flex; flex-direction: column; gap: 0.55rem;
       max-height: 17rem; overflow-y: auto;
@@ -1655,6 +1657,7 @@
     }
 
     function resetSubViews() {
+      if (typeof clearQaSession === 'function') clearQaSession();
       // Safely exit any active lesson, quiz, Test Me, or AP Exam back to its lobby
       document.getElementById("lesson-reader").classList.add("hidden");
       document.getElementById("learn-home").classList.remove("hidden");
@@ -2231,9 +2234,17 @@
       document.getElementById("learn-home").classList.remove("hidden");
       renderLearnHome();
     });
-    document.getElementById("lesson-prev-btn").addEventListener("click", () => { if (activeCardIdx > 0) { activeCardIdx--; renderLessonCard(); } });
+    function clearQaSession() {
+      qaHistory = [];
+      lastQaItem = null;
+      saidAnswers.clear();
+      const inp = document.getElementById("qa-input");
+      if (inp) inp.value = "";
+      renderQaThread();
+    }
+    document.getElementById("lesson-prev-btn").addEventListener("click", () => { if (activeCardIdx > 0) { activeCardIdx--; clearQaSession(); renderLessonCard(); } });
     document.getElementById("lesson-next-btn").addEventListener("click", () => {
-      if (activeCardIdx < activeUnit.cards.length) { activeCardIdx++; renderLessonCard(); }
+      if (activeCardIdx < activeUnit.cards.length) { activeCardIdx++; clearQaSession(); renderLessonCard(); }
       else {
         document.getElementById("lesson-reader").classList.add("hidden");
         document.getElementById("learn-home").classList.remove("hidden");
