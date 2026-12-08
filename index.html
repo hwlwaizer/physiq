@@ -770,6 +770,17 @@
         <h3 style="margin:0 0 0.85rem;font-size:1rem;">Topic Mastery Breakdown</h3>
         <div id="topic-bars"></div>
       </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <h3 style="margin:0 0 0.35rem;font-size:0.95rem;">Backup or Sync Progress (Phone ↔ Laptop)</h3>
+        <p style="margin:0 0 0.7rem;font-size:0.8rem;color:var(--muted);">Your progress auto-saves on this device. Copy your save code to move your XP and seals to another device.</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
+          <button id="export-save-btn" class="btn btn-primary" type="button" style="padding:0.45rem 0.85rem;font-size:0.78rem;">Copy Save Code</button>
+          <button id="import-save-btn" class="btn btn-secondary" type="button" style="padding:0.45rem 0.85rem;font-size:0.78rem;">Load Save Code</button>
+        </div>
+        <input id="save-code-input" class="qa-input hidden" type="text" placeholder="Paste save code here and tap Load Save Code again..." style="width:100%;" />
+        <div id="save-code-msg" style="font-size:0.76rem;color:var(--green);margin-top:0.35rem;"></div>
+      </div>
+
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
         <div>
           <h3 style="margin:0 0 0.2rem;font-size:0.95rem;">Reset Progress</h3>
@@ -829,18 +840,52 @@
     let state = {
       course: "APP1", xp: 0, seenGuide: false, completedUnits: [], testMePassed: [],
       quizAnswered: 0, quizCorrect: 0, missedIds: [], weekKey: "", weeklySalt: 0,
-      topicStats: { kinematics:{c:0,t:0}, forces:{c:0,t:0}, energy:{c:0,t:0}, momentum:{c:0,t:0}, appc:{c:0,t:0} }
+      topicStats: {
+        kinematics:{c:0,t:0}, forces:{c:0,t:0}, energy:{c:0,t:0}, momentum:{c:0,t:0},
+        rotation:{c:0,t:0}, shm:{c:0,t:0}, fluids:{c:0,t:0}, appc:{c:0,t:0}
+      }
     };
-    function loadState() {
+
+    function readCookieSave() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
+        const m = document.cookie.match(/(?:^|; )physiq_save=([^;]*)/);
+        return m ? decodeURIComponent(m[1]) : null;
+      } catch (e) { return null; }
+    }
+
+    function loadState() {
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem("physiq_ap_state_v2")
+          || localStorage.getItem("physiq_ap_state_v1");
+      } catch (e) {}
+      if (!raw) raw = readCookieSave();
+      if (!raw) {
+        try {
+          if (window.name && window.name.startsWith("PHYSIQ_STATE:")) {
+            raw = window.name.slice("PHYSIQ_STATE:".length);
+          }
+        } catch (e) {}
+      }
+      if (raw) {
+        try {
           const p = JSON.parse(raw);
           state = { ...state, ...p, topicStats: { ...state.topicStats, ...(p.topicStats || {}) } };
-        }
-      } catch (e) {}
+          saveState();
+        } catch (e) {}
+      }
     }
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function saveState() {
+      const json = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+      try {
+        const exp = new Date(Date.now() + 365 * 86400 * 1000).toUTCString();
+        document.cookie = `physiq_save=${encodeURIComponent(json)}; expires=${exp}; path=/; SameSite=Lax`;
+      } catch (e) {}
+      try { window.name = "PHYSIQ_STATE:" + json; } catch (e) {}
+    }
 
     // ---------- EXPANDED AP PHYSICS TUTOR KB + LIVE WEB LOOKUP ----------
     const TUTOR_KB = [
@@ -3640,7 +3685,9 @@
       document.getElementById("stat-units").textContent = `${state.completedUnits.length}`;
       const labels = {
         kinematics: "1D & 2D Kinematics", forces: "Forces & Friction",
-        energy: "Energy & Rotation", momentum: "Momentum & Collisions", appc: "APPC Calculus Mechanics"
+        energy: "Work, Energy & Power", momentum: "Momentum & Collisions",
+        rotation: "Torque & Rotation", shm: "Simple Harmonic Motion",
+        fluids: "Fluids", appc: "APPC Calculus Mechanics"
       };
       const bars = document.getElementById("topic-bars");
       bars.innerHTML = "";
@@ -3656,12 +3703,52 @@
       });
     }
 
+    document.getElementById("export-save-btn").addEventListener("click", () => {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      const inp = document.getElementById("save-code-input");
+      const msg = document.getElementById("save-code-msg");
+      inp.classList.remove("hidden");
+      inp.value = code;
+      inp.select();
+      try { navigator.clipboard.writeText(code); } catch (e) { try { document.execCommand("copy"); } catch (e2) {} }
+      msg.style.color = "var(--green)";
+      msg.textContent = "Save code copied! Paste it on another device anytime.";
+    });
+
+    document.getElementById("import-save-btn").addEventListener("click", () => {
+      const inp = document.getElementById("save-code-input");
+      const msg = document.getElementById("save-code-msg");
+      if (inp.classList.contains("hidden") || !inp.value.trim()) {
+        inp.classList.remove("hidden");
+        inp.value = "";
+        inp.focus();
+        msg.style.color = "var(--muted)";
+        msg.textContent = "Paste your save code above, then tap Load Save Code.";
+        return;
+      }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(inp.value.trim()))));
+        state = { ...state, ...decoded, topicStats: { ...state.topicStats, ...(decoded.topicStats || {}) } };
+        saveState();
+        renderLearnHome();
+        renderHomeHub();
+        renderProgress();
+        renderTestMeList();
+        msg.style.color = "var(--green)";
+        msg.textContent = "✓ Progress restored!";
+      } catch (e) {
+        msg.style.color = "var(--red)";
+        msg.textContent = "Invalid save code—double-check that you copied the whole string.";
+      }
+    });
+
     document.getElementById("reset-progress-btn").addEventListener("click", () => {
       state = {
-        course: state.course, xp: 0, seenGuide: true, completedUnits: [], quizAnswered: 0, quizCorrect: 0, missedIds: [],
-        topicStats: { kinematics:{c:0,t:0}, forces:{c:0,t:0}, energy:{c:0,t:0}, momentum:{c:0,t:0}, appc:{c:0,t:0} }
+        course: state.course, xp: 0, seenGuide: true, completedUnits: [], testMePassed: [],
+        quizAnswered: 0, quizCorrect: 0, missedIds: [], weekKey: state.weekKey, weeklySalt: state.weeklySalt,
+        topicStats: { kinematics:{c:0,t:0}, forces:{c:0,t:0}, energy:{c:0,t:0}, momentum:{c:0,t:0}, rotation:{c:0,t:0}, shm:{c:0,t:0}, fluids:{c:0,t:0}, appc:{c:0,t:0} }
       };
-      saveState(); renderLearnHome(); renderProgress();
+      saveState(); renderLearnHome(); renderHomeHub(); renderProgress(); renderTestMeList();
     });
 
     // ---------- INIT ----------
