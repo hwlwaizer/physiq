@@ -568,7 +568,7 @@
       <div class="tab-exit-bar"><span class="section-label" style="margin:0;">⚡ Practice</span><button class="exit-btn tab-exit-trigger" type="button">✕ Exit to Home</button></div>
       <div class="solver-intro" style="margin-bottom:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.65rem;">
         <div style="flex:1;min-width:14rem;">
-          <strong>Weekly Practice Set (25 Questions • Levels 1→5):</strong> Starts with Warm-Ups and ramps up to AP Mastery. Refreshes automatically every Monday, or click to refresh now.
+          <strong>Weekly Practice (25 Questions • Quiz &amp; Test Prep):</strong> Builds your foundation from Warm-Ups (Lv 1–3) with a taste of Hard (Lv 4) so you're ready for Unit Quizzes. Refreshes every Monday or on click.
         </div>
         <button id="refresh-weekly-btn" class="btn btn-primary" type="button" style="padding:0.45rem 0.85rem;font-size:0.78rem;white-space:nowrap;">New 25 Questions 🔄</button>
       </div>
@@ -848,6 +848,29 @@
       }
     };
 
+    function saveToIDB(json) {
+      try {
+        const req = indexedDB.open("physiq_db", 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv"); };
+        req.onsuccess = () => {
+          const tx = req.result.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(json, "state");
+        };
+      } catch (e) {}
+    }
+
+    function loadFromIDB(cb) {
+      try {
+        const req = indexedDB.open("physiq_db", 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv"); };
+        req.onsuccess = () => {
+          const tx = req.result.transaction("kv", "readonly");
+          const getReq = tx.objectStore("kv").get("state");
+          getReq.onsuccess = () => { if (getReq.result) cb(getReq.result); };
+        };
+      } catch (e) {}
+    }
+
     function readCookieSave() {
       try {
         const m = document.cookie.match(/(?:^|; )physiq_save=([^;]*)/);
@@ -880,6 +903,7 @@
     }
 
     function saveState() {
+      if (state.missedIds && state.missedIds.length > 30) state.missedIds = state.missedIds.slice(-30);
       const json = JSON.stringify(state);
       try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
       try {
@@ -887,7 +911,11 @@
         document.cookie = `physiq_save=${encodeURIComponent(json)}; expires=${exp}; path=/; SameSite=Lax`;
       } catch (e) {}
       try { window.name = "PHYSIQ_STATE:" + json; } catch (e) {}
+      saveToIDB(json);
     }
+
+    window.addEventListener("pagehide", saveState);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveState(); });
 
     // ---------- EXPANDED AP PHYSICS TUTOR KB + LIVE WEB LOOKUP ----------
     const TUTOR_KB = [
@@ -3037,6 +3065,64 @@
       return generateLeveledQuestion(topic, level, r);
     }
 
+    function generateSynthesisQuestion(unitTopic, idx, rng) {
+      const r = rng || Math.random;
+      const uid = "syn_" + Math.floor(r() * 1e9) + "_" + idx;
+      const v = idx % 3;
+
+      // Unit 3+ (Energy + Kinematics): Spring launch off a cliff -> horizontal range!
+      if ((unitTopic === "energy" || unitTopic === "shm") && v === 0) {
+        const m = 2, k = 200, x = rPick([0.5, 1.0], r), h = rPick([5, 20], r);
+        const vLaunch = Math.round(Math.sqrt((k * x * x) / m));
+        const tFall = Math.round(Math.sqrt((2 * h) / 10));
+        const dx = vLaunch * tFall;
+        const sh = shuffleOpts([
+          { label: `${dx} m`, trap: "" },
+          { label: `${vLaunch} m`, trap: "Trap: That's the launch speed (m/s), not horizontal range—multiply by fall time!" },
+          { label: `${dx * 2} m`, trap: "Trap: Forgot the ½ in ½kx² = ½mv² or doubled fall time." },
+          { label: `${Math.round(dx / 2)} m`, trap: "Trap: Arithmetic slip finding t = √(2h/g)." }
+        ], 0, r);
+        return { id: uid, topic: unitTopic, ptype: "math", course: "app1", level: 5, diff: "Lv 5 • Synthesis", title: "Spring Energy + Projectile Range",
+          prompt: `A ${m} kg block is compressed ${x} m against a spring (k = ${k} N/m) on a ${h} m high table (g = 10 m/s²) and launched horizontally off the edge. How far horizontally does it land?`, ...sh,
+          explain: `1) Energy (Unit 3): ½kx² = ½mv² → v = ${vLaunch} m/s. 2) Kinematics (Unit 1): t = √(2h/g) = ${tFall} s → Δx = v·t = ${dx} m.` };
+      }
+
+      // Unit 4+ (Momentum + Kinematics): Mid-air collision at height h -> fish horizontal landing range!
+      if (unitTopic === "momentum" && v === 0) {
+        const m1 = 6, v1 = rPick([8, 10], r), m2 = 2, v2 = -4, h = rPick([5, 20], r);
+        const vf = (m1 * v1 + m2 * v2) / m2;
+        const tFall = Math.round(Math.sqrt((2 * h) / 10));
+        const dx = vf * tFall;
+        const sh = shuffleOpts([
+          { label: `${dx} m`, trap: "" },
+          { label: `${vf} m`, trap: "Trap: That's post-collision speed (m/s), not horizontal distance—multiply by t = √(2h/g)!" },
+          { label: `${((m1*v1 - m2*v2)/m2) * tFall} m`, trap: "Trap: Forgot the minus sign on the leftward object!" },
+          { label: `${dx * 2} m`, trap: "Trap: Used t = 2h/g instead of √(2h/g)." }
+        ], 0, r);
+        return { id: uid, topic: "momentum", ptype: "math", course: "app1", level: 5, diff: "Lv 5 • Synthesis", title: "Mid-Air Collision + Projectile Range",
+          prompt: `At height ${h} m (g = 10 m/s²), a ${m1} kg drone moving right (+${v1} m/s) hits a ${m2} kg bird flying left (${v2} m/s). The drone drops straight down (v<sub>x</sub> = 0). How far horizontally does the bird fly before hitting the ground?`, ...sh,
+          explain: `1) Momentum (Unit 4): 6(${v1}) + 2(${v2}) = 2v<sub>f</sub> → v<sub>f</sub> = ${vf} m/s. 2) Kinematics (Unit 1): t = √(2×${h}/10) = ${tFall} s → Δx = ${vf} × ${tFall} = ${dx} m.` };
+      }
+
+      // Unit 2 (Forces + Kinematics): Friction acceleration -> distance traveled in time t
+      if (unitTopic === "forces" && v === 0) {
+        const v0 = rPick([10, 12, 16], r), mu = 0.2, t = 2;
+        const a = -mu * 10; // -2 m/s^2
+        const dx = v0 * t + 0.5 * a * t * t;
+        const sh = shuffleOpts([
+          { label: `${dx} m`, trap: "" },
+          { label: `${v0 * t} m`, trap: "Trap: Ignored friction deceleration (a = −μ<sub>k</sub>g = −2 m/s²)!" },
+          { label: `${v0 * t - a * t * t * 0.5} m`, trap: "Trap: Added friction acceleration instead of subtracting it!" },
+          { label: `${v0 + a * t} m`, trap: "Trap: Found final velocity (m/s) instead of displacement (m)." }
+        ], 0, r);
+        return { id: uid, topic: "forces", ptype: "math", course: "app1", level: 5, diff: "Lv 5 • Synthesis", title: "Friction Force + Kinematics",
+          prompt: `A crate slides onto a rough floor (μ<sub>k</sub> = ${mu}, g = 10 m/s²) at ${v0} m/s. How far does it travel during the first ${t} seconds?`, ...sh,
+          explain: `1) Forces (Unit 2): a = −μ<sub>k</sub>g = ${a} m/s². 2) Kinematics (Unit 1): Δx = v<sub>0</sub>t + ½at² = ${v0}(${t}) + ½(${a})(${t}²) = ${dx} m.` };
+      }
+
+      return null;
+    }
+
     let weeklySet = [];
     function ensureWeeklySet(forceNew = false) {
       const wk = getWeekKey();
@@ -3054,12 +3140,11 @@
         ? ["kinematics", "forces", "energy", "momentum", "appc"]
         : ["kinematics", "forces", "energy", "momentum", "kinematics"];
       weeklySet = [];
-      for (let lvl = 1; lvl <= 5; lvl++) {
-        for (let i = 0; i < 5; i++) {
-          const t = topics[i % topics.length];
-          weeklySet.push(generateLeveledQuestion(t, lvl, rng));
-        }
-      }
+      const lvlPlan = [1,1,1,1,1,1,1, 2,2,2,2,2,2,2, 3,3,3,3,3,3,3, 4,4,4,4];
+      lvlPlan.forEach((lvl, i) => {
+        const t = topics[i % topics.length];
+        weeklySet.push(generateLeveledQuestion(t, lvl, rng));
+      });
     }
 
     let selectedTypes = new Set(["all"]), selectedTopics = new Set(["all"]), quizPool = [];
@@ -3269,7 +3354,7 @@
       lastCq = cq;
       const tp = cq.topic || "kinematics";
       const rng = mulberry32(Date.now() ^ Math.floor(Math.random() * 1e6));
-      cqPool = [1, 2, 3, 4, 5].map((lvl, idx) => generateUniqueHardQuestion(tp, idx, lvl, rng));
+      cqPool = [2, 3, 3, 4, 4].map((lvl, idx) => generateUniqueHardQuestion(tp, idx, lvl, rng));
       cqPicks = new Array(cqPool.length).fill(null);
       cqIdx = 0;
       document.getElementById("cq-lobby").classList.add("hidden");
@@ -3335,15 +3420,15 @@
 
     // ---------- TEST ME TAB (20 QUESTIONS, MEDIUM->EXTREMELY HARD, 85% PASS) ----------
     const TESTME_UNITS = [
-      { id: "tm_kin", topic: "kinematics", title: "Unit 1: 1D & 2D Kinematics", desc: "20 Medium–Extremely Hard questions on acceleration, cliff launches, and full 2D range." },
-      { id: "tm_for", topic: "forces", title: "Unit 2: Forces & Friction", desc: "20 Medium–Extremely Hard questions on μ<sub>k</sub>, friction + pull, and two-block contact forces." },
-      { id: "tm_eng", topic: "energy", title: "Unit 3: Work, Energy & Power", desc: "20 Medium–Extremely Hard questions on Work-Energy, roller coasters, and spring launches." },
-      { id: "tm_mom", topic: "momentum", title: "Unit 4: Momentum & Collisions", desc: "20 Medium–Extremely Hard questions on crashes, head-on collisions, and center of mass." },
-      { id: "tm_rot", topic: "rotation", title: "Unit 5: Torque & Rotation", desc: "20 Medium–Extremely Hard questions on torque and angular momentum conservation." },
-      { id: "tm_shm", topic: "shm", title: "Unit 6: Simple Harmonic Motion", desc: "20 Medium–Extremely Hard questions on Hooke's Law and scaling spring/pendulum periods." },
-      { id: "tm_flu", topic: "fluids", title: "Unit 7: Fluids", desc: "20 Medium–Extremely Hard questions on continuity, Bernoulli, and pressure." },
-      { id: "tm_appc", topic: "appc", title: "APPC: Calculus Mechanics", desc: "20 Medium–Extremely Hard calculus kinematics and force questions." },
-      { id: "tm_all", topic: "all", title: "All Units Mixed Gauntlet", desc: "20 Medium–Extremely Hard questions across every AP Physics 1 unit." }
+      { id: "tm_kin", topic: "kinematics", priors: ["kinematics"], title: "Unit 1 Test: 1D & 2D Kinematics", desc: "20 Medium–Extremely Hard kinematics problems (graphs, braking, 2D projectiles)." },
+      { id: "tm_for", topic: "forces", priors: ["forces", "kinematics"], title: "Unit 2 Test: Forces + Kinematics", desc: "20 Medium–Extremely Hard problems combining Newton's laws, friction, and prior kinematics." },
+      { id: "tm_eng", topic: "energy", priors: ["energy", "forces", "kinematics"], title: "Unit 3 Test: Energy + Units 1–2", desc: "20 Medium–Extremely Hard problems mixing Work-Energy, springs, friction, and projectiles." },
+      { id: "tm_mom", topic: "momentum", priors: ["momentum", "energy", "forces", "kinematics"], title: "Unit 4 Test: Momentum + Units 1–3", desc: "20 Medium–Extremely Hard synthesis problems: crashes, friction slides, and 2D range." },
+      { id: "tm_rot", topic: "rotation", priors: ["rotation", "momentum", "energy", "forces"], title: "Unit 5 Test: Rotation + Units 1–4", desc: "20 Medium–Extremely Hard problems mixing torque, L = Iω, energy, and forces." },
+      { id: "tm_shm", topic: "shm", priors: ["shm", "energy", "forces", "kinematics"], title: "Unit 6 Test: SHM + Units 1–5", desc: "20 Medium–Extremely Hard problems mixing springs, pendulums, energy, and forces." },
+      { id: "tm_flu", topic: "fluids", priors: ["fluids", "energy", "forces", "kinematics"], title: "Unit 7 Test: Fluids + Units 1–3", desc: "20 Medium–Extremely Hard problems mixing continuity, buoyancy, energy, and motion." },
+      { id: "tm_appc", topic: "appc", priors: ["appc", "momentum", "energy", "forces", "kinematics"], title: "APPC Test: Calculus + Mechanics", desc: "20 Medium–Extremely Hard calculus & multi-concept mechanics problems." },
+      { id: "tm_all", topic: "all", priors: ["kinematics", "forces", "energy", "momentum", "rotation", "shm", "fluids"], title: "All Units Mixed Gauntlet", desc: "20 Medium–Extremely Hard synthesis questions across every AP Physics 1 unit." }
     ];
 
     let tmActiveUnit = null, tmPool = [], tmPicks = [], tmIdx = 0;
@@ -3372,8 +3457,14 @@
       const allTopics = ["kinematics", "forces", "energy", "momentum", "rotation", "shm", "fluids"];
       // 20 questions strictly Levels 3 (Medium), 4 (Hard), and 5 (Extremely Hard)
       const levels = [3,3,3,3,3,3, 4,4,4,4,4,4,4, 5,5,5,5,5,5,5];
+      const poolTopics = tu.priors || allTopics;
       tmPool = levels.map((lvl, i) => {
-        const tp = tu.topic === "all" ? allTopics[i % allTopics.length] : tu.topic;
+        // ~60% current unit (or synthesis), ~40% prior units so you practice choosing & combining concepts!
+        if (lvl === 5 && i % 2 === 0 && tu.topic !== "all") {
+          const syn = generateSynthesisQuestion(tu.topic, i, rng);
+          if (syn) return syn;
+        }
+        const tp = (tu.topic !== "all" && i % 5 < 3) ? tu.topic : poolTopics[i % poolTopics.length];
         return generateUniqueHardQuestion(tp, i, lvl, rng);
       });
       tmPicks = new Array(tmPool.length).fill(null);
@@ -3764,6 +3855,16 @@
 
     // ---------- INIT ----------
     loadState();
+    loadFromIDB((idbJson) => {
+      try {
+        if (!localStorage.getItem(STORAGE_KEY) && idbJson) {
+          const p = JSON.parse(idbJson);
+          state = { ...state, ...p, topicStats: { ...state.topicStats, ...(p.topicStats || {}) } };
+          saveState();
+          renderLearnHome(); renderHomeHub(); renderProgress(); renderTestMeList();
+        }
+      } catch (e) {}
+    });
     setCourse(state.course);
     buildQuizPool();
     renderCourseQuizList();
