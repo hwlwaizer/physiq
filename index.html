@@ -1840,7 +1840,7 @@
     btnAppc.addEventListener("click", () => setCourse("APPC"));
 
     // ---------- LEARN TAB & INTERACTIVE Q&A ----------
-    let activeUnit = null, activeCardIdx = 0;
+    let activeUnit = null, activeCardIdx = 0, lastCheckChoice = null;
     function getVisibleUnits() { return UNITS.filter(u => state.course === "APPC" ? true : u.course === "BOTH"); }
 
     function renderLearnHome() {
@@ -1993,8 +1993,21 @@
       // 0. Live AI Tutor via Cloudflare Worker (when AI_WORKER_URL is configured)
       if (AI_WORKER_URL) {
         try {
-          const cardObj = activeUnit && activeUnit.cards[Math.min(activeCardIdx, activeUnit.cards.length - 1)];
-          const cardCtx = cardObj ? `${cardObj.title}: ${cardObj.body}` : "";
+          const stripHtml = s => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+          const isQuickCheck = !!(activeUnit && activeCardIdx >= activeUnit.cards.length);
+          let cardCtx = "";
+          if (isQuickCheck && activeUnit.check) {
+            const chk = activeUnit.check;
+            const letters = ["A", "B", "C"];
+            const optsStr = chk.options.map((o, idx) => `${letters[idx]}) ${stripHtml(o)}`).join(", ");
+            const selStr = lastCheckChoice !== null
+              ? `Student selected: ${letters[lastCheckChoice]}) ${stripHtml(chk.options[lastCheckChoice])} (${lastCheckChoice === chk.correct ? "correct" : "incorrect"}).`
+              : "Student has not selected an answer yet.";
+            cardCtx = `Unit Quick Check Question (focus ONLY on this question, not earlier lesson examples): ${stripHtml(chk.prompt)} | Options: ${optsStr} | Correct Answer: ${letters[chk.correct]}) ${stripHtml(chk.options[chk.correct])} | Official Explanation: ${stripHtml(chk.explain)} | ${selStr}`;
+          } else if (activeUnit && activeUnit.cards[activeCardIdx]) {
+            const cardObj = activeUnit.cards[activeCardIdx];
+            cardCtx = `${stripHtml(cardObj.title)}: ${stripHtml(cardObj.body)}${cardObj.formula ? " | Formula: " + stripHtml(cardObj.formula) : ""}${cardObj.callout ? " | Key Note: " + stripHtml(cardObj.callout) : ""}`;
+          }
           const recentHistory = qaHistory.slice(0, -2).slice(-6).map(h => ({
             role: h.role,
             text: h.html.replace(/<[^>]+>/g, " ").trim()
@@ -2018,6 +2031,15 @@
         } catch (err) {
           // Fall back to built-in tutor + Wikipedia below
         }
+      }
+
+      if (activeUnit && activeCardIdx >= activeUnit.cards.length && activeUnit.check && /(why|explain|answer|understand|how|wrong|right|step)/.test(qLower)) {
+        qaHistory[loadingIdx] = {
+          role: "bot",
+          html: `<div><strong>Quick Check Breakdown:</strong> ${activeUnit.check.explain}</div>`
+        };
+        renderQaThread();
+        return;
       }
 
       const isYesNo = /^(is |are |can |could |does |do |will |would )/.test(qLower);
@@ -2199,6 +2221,7 @@
     });
 
     function renderLessonCard() {
+      lastCheckChoice = null;
       const total = activeUnit.cards.length + 1;
       const dots = document.getElementById("lesson-dots");
       dots.innerHTML = "";
@@ -2235,6 +2258,7 @@
           b.type = "button"; b.className = "opt-btn";
           b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
           b.addEventListener("click", () => {
+            lastCheckChoice = i;
             optsEl.querySelectorAll("button").forEach((x, xi) => {
               x.disabled = true;
               if (xi === chk.correct) x.classList.add("opt-correct");
@@ -2258,6 +2282,7 @@
     }
 
     document.getElementById("lesson-back-btn").addEventListener("click", () => {
+      clearQaSession();
       document.getElementById("lesson-reader").classList.add("hidden");
       document.getElementById("learn-home").classList.remove("hidden");
       renderLearnHome();
