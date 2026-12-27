@@ -1032,6 +1032,97 @@
     .physiq-logo-mark .logo-bg-appc { display: none; }
     body[data-course="APPC"] .physiq-logo-mark .logo-bg-app1 { display: none; }
     body[data-course="APPC"] .physiq-logo-mark .logo-bg-appc { display: block; }
+
+    /* Account Login / Sign Up & Cloud Sync */
+    .auth-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(5, 10, 20, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .auth-modal-backdrop.hidden { display: none; }
+    .auth-modal {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(160deg, var(--card), var(--bg-soft));
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .auth-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .auth-modal-top h3 { margin: 0; font-size: 1.05rem; }
+    .auth-tabs {
+      display: flex;
+      gap: 0.4rem;
+      background: rgba(255,255,255,0.04);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.42rem 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    body[data-course="APPC"] .auth-tab.active { color: #061815; }
+    .auth-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.62rem 0.75rem;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .auth-input::placeholder { color: var(--muted); }
+    .auth-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .auth-msg {
+      min-height: 1.1rem;
+      font-size: 0.8rem;
+      margin: 0;
+      line-height: 1.4;
+    }
+    .sync-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .sync-pill.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+    .sync-pill.err { color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
   </style>
 
 </head>
@@ -1068,6 +1159,7 @@
         <button id="course-switch-top-btn" class="icon-btn course-switch-pill" type="button" aria-label="Switch between AP Physics 1 and AP Physics C">APP1 ⇄</button>
         <button id="top-exit-btn" class="exit-btn hidden" type="button">✕ Exit</button>
         <button id="guide-btn" class="icon-btn" type="button">Guide</button>
+        <button id="account-btn" class="icon-btn" type="button" aria-label="Account and cloud sync">Log In</button>
         <button id="install-help-btn" class="icon-btn" type="button">Install</button>
       </div>
     </div>
@@ -1437,7 +1529,19 @@
         <div id="topic-bars"></div>
       </div>
       <div class="card" style="margin-bottom:1rem;">
-        <h3 style="margin:0 0 0.35rem;font-size:0.95rem;">Backup or Sync Progress (Phone ↔ Laptop)</h3>
+        <h3 style="margin:0 0 0.35rem;font-size:0.95rem;">Account &amp; Cloud Sync</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
+          <p id="acct-card-desc" style="margin:0;font-size:0.8rem;color:var(--muted);">Sign in to auto-sync your XP, streaks, and mastered units across phone &amp; laptop.</p>
+          <span id="sync-status-pill" class="sync-pill">Local only</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button id="acct-open-btn" class="btn btn-primary" type="button" style="padding:0.45rem 0.85rem;font-size:0.78rem;">Log In / Sign Up</button>
+          <button id="acct-sync-now-btn" class="btn btn-secondary hidden" type="button" style="padding:0.45rem 0.85rem;font-size:0.78rem;">Sync Now</button>
+          <button id="acct-logout-btn" class="btn btn-secondary hidden" type="button" style="padding:0.45rem 0.85rem;font-size:0.78rem;">Log Out</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <h3 style="margin:0 0 0.35rem;font-size:0.95rem;">Manual Save Code Backup</h3>
         <p style="margin:0 0 0.7rem;font-size:0.8rem;color:var(--muted);">Your progress auto-saves on this device. Copy your save code to move your XP and seals to another device.</p>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
           <button id="export-save-btn" class="btn btn-primary" type="button" style="padding:0.45rem 0.85rem;font-size:0.78rem;">Copy Save Code</button>
@@ -1521,6 +1625,22 @@
     </div>
   </div>
 
+  <div id="auth-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Account Sign In">
+    <div class="auth-modal">
+      <div class="auth-modal-top">
+        <h3 id="auth-modal-title">Sync Your Progress</h3>
+        <button id="auth-close-btn" class="formula-modal-close" type="button">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button id="auth-tab-login" class="auth-tab active" type="button">Log In</button>
+        <button id="auth-tab-signup" class="auth-tab" type="button">Sign Up</button>
+      </div>
+      <input id="auth-username" class="auth-input" type="text" autocomplete="username" placeholder="Username (3–24 chars)" />
+      <input id="auth-password" class="auth-input" type="password" autocomplete="current-password" placeholder="Password (6+ chars)" />
+      <p id="auth-msg" class="auth-msg" style="color:var(--muted);"></p>
+      <button id="auth-submit-btn" class="btn btn-primary" type="button" style="width:100%;">Log In</button>
+    </div>
+  </div>
   <div id="formula-focus-modal" class="formula-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Formula Detail">
     <div class="formula-modal">
       <div class="formula-modal-top">
@@ -1644,6 +1764,7 @@
       } catch (e) {}
       try { window.name = "PHYSIQ_STATE:" + json; } catch (e) {}
       saveToIDB(json);
+      if (typeof scheduleCloudSync === 'function') scheduleCloudSync();
     }
 
     window.addEventListener("pagehide", saveState);
@@ -3307,7 +3428,8 @@
       const target = e.target;
       const fm = document.getElementById("formula-focus-modal");
       const gm = document.getElementById("guide-modal");
-      if ((fm && !fm.classList.contains("hidden")) || (gm && !gm.classList.contains("hidden"))) {
+      const am = document.getElementById("auth-modal");
+      if ((fm && !fm.classList.contains("hidden")) || (gm && !gm.classList.contains("hidden")) || (am && !am.classList.contains("hidden"))) {
         _swBlocked = true; return;
       }
       if (target && target.closest && target.closest("input, textarea, select, [contenteditable]")) {
@@ -3411,6 +3533,8 @@
 
     // Paste your Cloudflare Worker URL below once deployed (e.g., "https://physiq-ai.yourname.workers.dev")
     const AI_WORKER_URL = "https://physiq-ai.hwl-waizer.workers.dev/";
+    // Paste your deployed physiq_auth_worker.js Cloudflare Worker URL below:
+    const AUTH_WORKER_URL = "https://physiq-sync.hwl-waizer.workers.dev";
 
     const guideModal = document.getElementById("guide-modal");
     const installModal = document.getElementById("install-modal");
@@ -7364,6 +7488,254 @@
     }
     ["prac", "cq", "tm"].forEach(wireHintAndMiniQa);
 
+
+
+    // ---------- ACCOUNT LOGIN & CLOUD SYNC (Cloudflare Worker + KV) ----------
+    const AUTH_STORE_KEY = "physiq_auth_v1";
+    let authSession = null; // { username, token }
+    let authMode = "login";
+    let cloudSyncTimer = 0;
+
+    function loadAuthSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.username && parsed.token) authSession = parsed;
+        }
+      } catch (e) {}
+    }
+    function saveAuthSession() {
+      try {
+        if (authSession) localStorage.setItem(AUTH_STORE_KEY, JSON.stringify(authSession));
+        else localStorage.removeItem(AUTH_STORE_KEY);
+      } catch (e) {}
+    }
+    function authBaseUrl() {
+      return (AUTH_WORKER_URL || "").trim().replace(/\/+$/, "");
+    }
+    function setSyncPill(text, cls) {
+      const pill = document.getElementById("sync-status-pill");
+      if (!pill) return;
+      pill.textContent = text;
+      pill.className = "sync-pill" + (cls ? " " + cls : "");
+    }
+    function updateAccountUI() {
+      const topBtn = document.getElementById("account-btn");
+      const openBtn = document.getElementById("acct-open-btn");
+      const syncBtn = document.getElementById("acct-sync-now-btn");
+      const outBtn = document.getElementById("acct-logout-btn");
+      const desc = document.getElementById("acct-card-desc");
+
+      if (authSession && authSession.username) {
+        if (topBtn) topBtn.textContent = `@${authSession.username}`;
+        if (openBtn) openBtn.classList.add("hidden");
+        if (syncBtn) syncBtn.classList.remove("hidden");
+        if (outBtn) outBtn.classList.remove("hidden");
+        if (desc) desc.textContent = `Signed in as @${authSession.username}. Progress syncs automatically across devices.`;
+        setSyncPill(authBaseUrl() ? "Ready" : "Add Worker URL", authBaseUrl() ? "ok" : "err");
+      } else {
+        if (topBtn) topBtn.textContent = "Log In";
+        if (openBtn) openBtn.classList.remove("hidden");
+        if (syncBtn) syncBtn.classList.add("hidden");
+        if (outBtn) outBtn.classList.add("hidden");
+        if (desc) desc.textContent = "Sign in to auto-sync your XP, streaks, and mastered units across phone & laptop.";
+        setSyncPill("Local only", "");
+      }
+    }
+    function applyCloudState(cloudState) {
+      if (!cloudState || typeof cloudState !== "object") return;
+      state = {
+        ...state,
+        ...cloudState,
+        topicStats: { ...state.topicStats, ...(cloudState.topicStats || {}) }
+      };
+      // Save locally without triggering an immediate echo upload
+      const json = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+      try {
+        const exp = new Date(Date.now() + 365 * 86400 * 1000).toUTCString();
+        document.cookie = `physiq_save=${encodeURIComponent(json)}; expires=${exp}; path=/; SameSite=Lax`;
+      } catch (e) {}
+      try { window.name = "PHYSIQ_STATE:" + json; } catch (e) {}
+      saveToIDB(json);
+
+      setCourse(state.course || "APP1");
+      renderLearnHome();
+      renderProgress();
+      renderHomeHub();
+    }
+    async function pushCloudSync() {
+      const base = authBaseUrl();
+      if (!authSession || !base) return false;
+      setSyncPill("Syncing...", "");
+      try {
+        const res = await fetch(`${base}/sync`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${authSession.token}`
+          },
+          body: JSON.stringify({ state })
+        });
+        if (res.status === 401) {
+          authSession = null; saveAuthSession(); updateAccountUI();
+          setSyncPill("Session expired", "err");
+          return false;
+        }
+        if (!res.ok) throw new Error("sync failed");
+        setSyncPill("Synced ✓", "ok");
+        return true;
+      } catch (e) {
+        setSyncPill("Offline — local saved", "err");
+        return false;
+      }
+    }
+    async function pullCloudSync() {
+      const base = authBaseUrl();
+      if (!authSession || !base) return false;
+      try {
+        const res = await fetch(`${base}/sync`, {
+          headers: { "Authorization": `Bearer ${authSession.token}` }
+        });
+        if (res.status === 401) {
+          authSession = null; saveAuthSession(); updateAccountUI();
+          return false;
+        }
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data && data.state) applyCloudState(data.state);
+        setSyncPill("Synced ✓", "ok");
+        return true;
+      } catch (e) {
+        setSyncPill("Offline — local saved", "err");
+        return false;
+      }
+    }
+    function scheduleCloudSync() {
+      if (!authSession || !authBaseUrl()) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(pushCloudSync, 1200);
+    }
+
+    function openAuthModal(mode = "login") {
+      authMode = mode;
+      const modal = document.getElementById("auth-modal");
+      const msg = document.getElementById("auth-msg");
+      const sub = document.getElementById("auth-submit-btn");
+      const tLog = document.getElementById("auth-tab-login");
+      const tSig = document.getElementById("auth-tab-signup");
+      const pw = document.getElementById("auth-password");
+      tLog.classList.toggle("active", mode === "login");
+      tSig.classList.toggle("active", mode === "signup");
+      sub.textContent = mode === "login" ? "Log In" : "Create Account";
+      pw.autocomplete = mode === "login" ? "current-password" : "new-password";
+      if (!authBaseUrl()) {
+        msg.style.color = "#fde68a";
+        msg.textContent = "Backend URL not set yet — paste your Cloudflare Worker URL into AUTH_WORKER_URL in index.html.";
+      } else {
+        msg.style.color = "var(--muted)";
+        msg.textContent = "";
+      }
+      modal.classList.remove("hidden");
+    }
+    function closeAuthModal() {
+      const modal = document.getElementById("auth-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    (function wireAuthUI() {
+      loadAuthSession();
+      updateAccountUI();
+      if (authSession && authBaseUrl()) pullCloudSync();
+
+      const topBtn = document.getElementById("account-btn");
+      const openBtn = document.getElementById("acct-open-btn");
+      const syncBtn = document.getElementById("acct-sync-now-btn");
+      const outBtn = document.getElementById("acct-logout-btn");
+      const modal = document.getElementById("auth-modal");
+
+      if (topBtn) topBtn.addEventListener("click", () => {
+        if (authSession) switchTab("progress");
+        else openAuthModal("login");
+      });
+      if (openBtn) openBtn.addEventListener("click", () => openAuthModal("login"));
+      if (syncBtn) syncBtn.addEventListener("click", pushCloudSync);
+      if (outBtn) outBtn.addEventListener("click", async () => {
+        const base = authBaseUrl();
+        if (authSession && base) {
+          fetch(`${base}/auth/logout`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${authSession.token}` }
+          }).catch(() => {});
+        }
+        authSession = null;
+        saveAuthSession();
+        updateAccountUI();
+      });
+
+      if (modal) {
+        modal.addEventListener("click", (e) => { if (e.target === modal) closeAuthModal(); });
+        document.getElementById("auth-close-btn").addEventListener("click", closeAuthModal);
+        document.getElementById("auth-tab-login").addEventListener("click", () => openAuthModal("login"));
+        document.getElementById("auth-tab-signup").addEventListener("click", () => openAuthModal("signup"));
+
+        const submit = async () => {
+          const msg = document.getElementById("auth-msg");
+          const sub = document.getElementById("auth-submit-btn");
+          const username = document.getElementById("auth-username").value.trim();
+          const password = document.getElementById("auth-password").value;
+          const base = authBaseUrl();
+
+          if (!base) {
+            msg.style.color = "#fde68a";
+            msg.textContent = "Deploy physiq_auth_worker.js first, then paste its URL into AUTH_WORKER_URL in index.html.";
+            return;
+          }
+          if (!username || !password) {
+            msg.style.color = "#fca5a5";
+            msg.textContent = "Enter both a username and password.";
+            return;
+          }
+
+          sub.disabled = true;
+          msg.style.color = "var(--muted)";
+          msg.textContent = authMode === "login" ? "Signing in..." : "Creating account...";
+          try {
+            const endpoint = authMode === "login" ? "/auth/login" : "/auth/signup";
+            const payload = authMode === "login" ? { username, password } : { username, password, state };
+            const res = await fetch(`${base}${endpoint}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              msg.style.color = "#fca5a5";
+              msg.textContent = data.error || "Could not sign in. Please try again.";
+              return;
+            }
+            authSession = { username: data.username, token: data.token };
+            saveAuthSession();
+            if (authMode === "login" && data.state) applyCloudState(data.state);
+            updateAccountUI();
+            setSyncPill("Synced ✓", "ok");
+            document.getElementById("auth-password").value = "";
+            closeAuthModal();
+          } catch (e) {
+            msg.style.color = "#fca5a5";
+            msg.textContent = "Could not reach your sync server. Check AUTH_WORKER_URL and try again.";
+          } finally {
+            sub.disabled = false;
+          }
+        };
+
+        document.getElementById("auth-submit-btn").addEventListener("click", submit);
+        document.getElementById("auth-password").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submit();
+        });
+      }
+    })();
 
     setCourse(state.course);
     buildQuizPool();
